@@ -11,6 +11,7 @@ Read the documents relevant to the task **before** starting it.
 | Working on | Read |
 | --- | --- |
 | Anything | [Implementation plan](docs/08-implementation-plan.md), [checklist](docs/09-implementation-checklist.md), [decisions log](docs/decisions-log.md) |
+| Where the project stands, what to do next | [Project status](docs/12-project-status.md) |
 | Scope or behaviour | [Overview](docs/00-project-overview.md), [requirements](docs/01-requirements.md) |
 | Modules, layers, auth flow, errors | [System architecture](docs/02-system-architecture.md) |
 | Entities, migrations | [Database design](docs/03-database-design.md) |

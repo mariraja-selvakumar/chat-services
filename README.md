@@ -93,5 +93,6 @@ Details are in the [API specification](docs/05-api-specification.md).
 | [09 Implementation checklist](docs/09-implementation-checklist.md) | Progress tracking |
 | [10 Testing strategy](docs/10-testing-strategy.md) | Unit, integration, end-to-end |
 | [11 Security guidelines](docs/11-security-guidelines.md) | Security rules |
+| [12 Project status](docs/12-project-status.md) | Summary, next steps, known limitations |
 | [Decisions log](docs/decisions-log.md) | Approved and proposed decisions |
 | [CLAUDE.md](CLAUDE.md) | Working rules for development, including the Git workflow |
