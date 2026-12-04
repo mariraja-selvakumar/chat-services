@@ -1,0 +1,115 @@
+# 10. Testing Strategy
+
+**Confirmed:** Jest and Supertest. The levels, environments and goals below are **Approved (D-022)**.
+
+## Levels
+
+| Level | Files | Uses | Verifies |
+| --- | --- | --- | --- |
+| Unit | `src/**/*.spec.ts` | Mocked repositories and stores | Business rules, guards, mapping |
+| Integration | `test/integration/**/*.int-spec.ts` | Real PostgreSQL, Firestore emulator | Queries, constraints, migrations, transactions |
+| End-to-end | `test/e2e/**/*.e2e-spec.ts` | Full app over HTTP with Supertest, real PostgreSQL and emulator | Routing, validation, auth, responses |
+
+### Unit testing
+
+- Build the unit with `Test.createTestingModule` and replace dependencies using `getRepositoryToken(Entity)` or the injection token.
+- No network, database or Firebase.
+- Do not unit test framework behaviour or trivial controllers.
+
+### Integration testing
+
+- PostgreSQL: database `chat_services_test` only. Build it by running migrations, never `synchronize`. Truncate tables between tests.
+- The setup must **refuse to run** unless the database name ends in `_test`.
+- Firestore: emulator only, project ID `demo-chat-services` (a `demo-` ID cannot reach real resources). Clear data between tests with the emulator's REST delete endpoint.
+- The setup must **refuse to run** unless `FIRESTORE_EMULATOR_HOST` is set.
+
+### End-to-end testing
+
+- Start the application the same way `main.ts` does. Put global pipes and filters in one shared setup function (or register them through providers) so tests cannot drift from production.
+- Obtain tokens through the real register and login endpoints.
+- Assert status **and** body shape.
+
+```ts
+await request(app.getHttpServer())
+  .post('/chat/create')
+  .set('Authorization', `Bearer ${tokenA}`)
+  .send({ type: 'direct', participantId: userB.id })
+  .expect(201);
+```
+
+## Jest configuration
+
+- Jest 30 with `ts-jest`, `testEnvironment: node`; one configuration each for unit, integration and e2e.
+- Nest 12 packages are ESM-only. Jest can load them from a CommonJS project only on Node 24.9+, and Jest's documentation indicates the `--experimental-vm-modules` flag. Invoke it in a cross-platform way, without shell variable syntax:
+
+  ```json
+  "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  ```
+
+  Verify in Phase 1 whether the flag is needed, and update this section. If Jest proves unworkable, raise it as a decision; do not switch test runners silently.
+- `ts-jest` requires TypeScript below 7.
+- Integration and e2e suites share one database, so run them with `--runInBand`.
+- Close the app and connections in `afterAll`; do not use `--forceExit` to hide leaks.
+
+Emulator-backed scripts (from Phase 5) wrap the Jest command in `firebase emulators:exec --project demo-chat-services "<command>"`.
+
+## Supertest
+
+Use it against `app.getHttpServer()` without listening on a fixed port.
+
+## Authentication testing
+
+- Register: success, duplicate email (including different letter case), invalid fields, unknown fields.
+- Login: success, wrong password and unknown email give the same response.
+- Refresh: returns a new pair; the old token then fails; reusing it revokes the newest one too; expired and revoked tokens give 401; two concurrent refreshes yield at most one success.
+- Logout: the session's refresh token stops working, other sessions continue, repeating it returns 204.
+- Protected routes reject: no header, wrong scheme, malformed token, expired token, wrong secret, wrong issuer or audience, unsigned (`alg: none`).
+- Responses never contain password fields.
+
+## Authorization testing
+
+Direct chat between A and B; C is an outsider:
+
+| Request | A / B | C | No token |
+| --- | --- | --- | --- |
+| Send message | 201 | 404 | 401 |
+| List messages | 200 | 404 | 401 |
+| Mark read | 200 for recipient, 400 for sender | 404 | 401 |
+| Update last seen | 200 | 404 | 401 |
+| `GET /user/{A}/chats` | A: 200, B: 403 | 403 | 401 |
+
+Group with admin A and member B; C is an outsider:
+
+| Request | A (admin) | B (member) | C |
+| --- | --- | --- | --- |
+| List members | 200 | 200 | 404 |
+| Add a member | 201 | 403 | 404 |
+| Remove another member | 204 | 403 | 404 |
+| Leave | 204 | 204 | 404 |
+
+Also: C using their own chat ID with a message ID from the A–B chat gets 404; a removed member gets 404 on every chat route; member changes on a direct or self chat give 400.
+
+## Edge cases
+
+- Self chat: created once, returned on repeat, one member, messages and last seen work, marking your own message gives 400.
+- Unknown participant creates nothing; the same pair in reverse order returns the same chat.
+- Groups: missing name, 0 / 99 / 100 participant IDs, duplicates, caller listed, adding an existing member, adding the 101st.
+- Admin leaves and the longest-standing member is promoted; last member leaves.
+- Concurrent adds never exceed 100; concurrent leave and add keep exactly one admin.
+- A member added later cannot list, page to or mark earlier messages; founding members see the first message; a re-added member sees only from the re-add.
+- Two simultaneous create requests produce one chat.
+- Malformed UUIDs and message IDs return 400, never 500.
+- Content: empty, whitespace only, exactly 4000, 4001, emoji and other multi-byte text, wrong type.
+- Pagination: empty chat, fewer than `limit`, exactly `limit`, `limit + 1`, `limit` 0 / 101 / non-numeric, unknown `before`.
+- Several messages sent concurrently list in a stable order with no gaps or repeats across pages.
+- Marking read twice keeps the first time.
+- Chat list for a user with no chats, and for chats with no messages.
+- Firestore unavailable returns 503 without internal details.
+
+## Coverage goals
+
+Meaningful coverage over a number. Approved floor: 80% lines and branches for services and guards. Every API has at least one success e2e test and one test per documented error.
+
+## Running
+
+Commands are listed in [development setup](06-development-setup.md#running-tests). Run them on both operating systems before Phase 7 is complete. There is no CI pipeline yet, so results are reported manually.

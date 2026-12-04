@@ -1,0 +1,134 @@
+# 09. Implementation Checklist
+
+Tick a box only when the item is done **and verified**. Phase details are in the [implementation plan](08-implementation-plan.md).
+
+## Phase 0: Documentation and planning
+
+- [x] Inspect repository, branch and working tree
+- [x] Create `CLAUDE.md`, `README.md` content and the `docs/` set
+- [x] Review documents for consistency and check internal links
+- [x] Owner reviews the documentation
+- [x] Owner decides D-006 (branch name: keep `master`)
+- [x] Owner approves or rejects the decisions needed for Phase 1 (D-007, D-008, D-009, D-020)
+- [x] Show changes, staged files and commit message; get approval
+- [ ] Commit Phase 0
+
+## Phase 1: NestJS project initialization
+
+- [ ] Re-check versions in the overview
+- [ ] Install fnm and Node 26 locally
+- [ ] Scaffold a CommonJS NestJS project in a temporary directory and merge it in
+- [ ] Pin TypeScript 6.0.x and enable strict options
+- [ ] Add `engines`, `.npmrc`, `.node-version`
+- [ ] Add `.gitattributes`
+- [ ] `.gitignore`: add `!package-lock.json` and Firebase key patterns
+- [ ] Configure lint and format with `no-explicit-any` as an error
+- [ ] Configure Jest, including loading ESM-only Nest packages
+- [ ] Add configuration module with startup validation
+- [ ] Add `.env.example`
+- [ ] Add global validation pipe, exception filter, shutdown hooks
+- [ ] Add Swagger behind `SWAGGER_ENABLED`
+- [ ] Add unit and e2e smoke tests
+- [ ] Verify `npm ci`, build, lint, tests on Manjaro
+- [ ] Record Windows as not yet verified (verified in Phase 7)
+- [ ] Confirm `git status` shows no ignored-but-needed or secret files
+- [ ] Update docs, get approval, commit
+
+## Phase 2: PostgreSQL entities, relationships and migrations
+
+- [ ] Create development and test databases
+- [ ] Configure TypeORM with `synchronize: false`
+- [ ] Add `User`, `Chat`, `ChatMember`, `RefreshToken` entities
+- [ ] Add CLI data source and migration scripts
+- [ ] Add the `test:int` script and test-database safety check
+- [ ] Generate, review and edit the initial migration
+- [ ] Verify run → revert → run on an empty database
+- [ ] Verify no pending schema difference afterwards
+- [ ] Integration tests for constraints and keys
+- [ ] Build, lint, tests pass
+- [ ] Update docs, get approval, commit
+
+## Phase 3: Authentication and user management
+
+- [ ] Users module and service
+- [ ] Password hashing with argon2id
+- [ ] `POST /auth/register`
+- [ ] `POST /auth/login`
+- [ ] `POST /auth/refresh` with rotation and reuse detection
+- [ ] `POST /auth/logout`
+- [ ] JWT strategy with pinned algorithm, issuer, audience, expiry
+- [ ] Global guard and `@Public()`
+- [ ] Current-user decorator
+- [ ] Rate limiting on register and login, and `helmet` (D-025)
+- [ ] Swagger bearer authentication
+- [ ] Unit and e2e tests, including token failure cases
+- [ ] Confirm no password data in responses or logs
+- [ ] Build, lint, tests pass
+- [ ] Update docs, get approval, commit
+
+## Phase 4: Chat management (direct, self and group)
+
+- [ ] Chats module and membership service
+- [ ] `POST /chat/create` for direct and self chats, with transaction and `direct_key`
+- [ ] Handle concurrent creation
+- [ ] `POST /chat/create` for groups, with name and member limit
+- [ ] `ChatMemberGuard`, including UUID format check
+- [ ] `GET /chat/:chatId/members`
+- [ ] `POST /chat/:chatId/members` (admin only, history start set)
+- [ ] `DELETE /chat/:chatId/members/:userId` with leave and admin promotion
+- [ ] `GET /user/:userId/chats` (PostgreSQL data)
+- [ ] Unit, integration and e2e tests, including authorization failures
+- [ ] Build, lint, tests pass
+- [ ] Update docs, get approval, commit
+
+## Phase 5: Firestore messaging
+
+- [ ] Receive Firebase project details (Q1) and verify the project is empty
+- [ ] Set up local credentials outside the repository
+- [ ] Add `FirebaseModule` using Application Default Credentials
+- [ ] Add emulator configuration and test scripts
+- [ ] Message store and service
+- [ ] `POST /chat/:chatId/message/send` with batched `lastMessage`
+- [ ] `GET /chat/:chatId/messages` with limit and cursor
+- [ ] Apply history visibility in the message list, cursor and chat list
+- [ ] Add `lastMessage` and activity ordering to the chat list
+- [ ] Unit, integration (emulator) and e2e tests
+- [ ] Manual check against the real project, with approval
+- [ ] Apply deny-all Firestore rules (D-024), after asking the owner
+- [ ] Build, lint, tests pass
+- [ ] Update docs, get approval, commit
+
+## Phase 6: Read receipts and last seen
+
+- [ ] `POST /chat/:chatId/message/:messageId/read` with transaction
+- [ ] Refuse read receipts on messages hidden from the caller
+- [ ] Return only current members in `lastSeen`
+- [ ] Message ID format validation
+- [ ] `POST /chat/:chatId/lastseen`
+- [ ] Return `lastSeen` in the message list
+- [ ] Return `participantLastSeenAt` in the chat list
+- [ ] Unit, integration and e2e tests
+- [ ] Build, lint, tests pass
+- [ ] Update docs, get approval, commit
+
+## Phase 7: Testing and quality assurance
+
+- [ ] Review coverage against goals
+- [ ] Complete the authorization test matrix
+- [ ] Cover the listed edge cases
+- [ ] Review logs and error responses for leaks
+- [ ] Run `npm audit` and assess findings
+- [ ] Run all suites from a clean clone on Manjaro
+- [ ] Run all suites from a clean clone on Windows
+- [ ] Update docs, get approval, commit
+
+## Phase 8: Final code review and documentation
+
+- [ ] Full code review
+- [ ] Remove dead code and unused dependencies
+- [ ] Check Swagger against the API specification
+- [ ] Follow the setup guide from scratch
+- [ ] Update README and all documents
+- [ ] Close out the decisions log and open questions
+- [ ] Final build, lint and test run
+- [ ] Get approval and commit
