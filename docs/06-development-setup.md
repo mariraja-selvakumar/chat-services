@@ -2,7 +2,7 @@
 
 Covers Manjaro Linux and Windows 10/11. Only installation differs between them; configuration, environment variables and npm commands are identical.
 
-> **Status after Phase 6:** the application needs a PostgreSQL database, a `JWT_SECRET` and a `FIREBASE_PROJECT_ID` to start. Messages need either Firebase credentials or the local emulator. The tests need Java 21+. Versions follow D-007 and D-008 (**Approved**).
+> **Status after Phase 7:** the application needs a PostgreSQL database, a `JWT_SECRET` and a `FIREBASE_PROJECT_ID` to start. Messages need either Firebase credentials or the local emulator. The tests need Java 21+. Versions follow D-007 and D-008 (**Approved**).
 >
 > **Verified** on Manjaro with Node 26.13.1: `npm ci`, build, lint, tests, migrations and startup, against a temporary PostgreSQL 18.7 container with the role and databases below and the Firestore emulator on a temporary Java 21 runtime. The **local PostgreSQL and Java installation steps, the `fnm` steps, the credential options and the real Firebase project have not been tried**. **Windows is not yet verified** (planned by Phase 7).
 
@@ -212,6 +212,31 @@ npm run test:cov
 npm run test:int           # PostgreSQL and Java; starts the emulator; erases the test database
 npm run test:e2e           # PostgreSQL and Java; starts the emulator
 ```
+
+## Verifying on Windows
+
+Not done yet; the Phase 7 checklist item stays open until it is. After the Windows setup and the databases above, in PowerShell:
+
+```powershell
+git clone https://github.com/mariraja-selvakumar/chat-services.git
+cd chat-services
+node -v                      # v26.x
+java -version                # 21 or newer
+Copy-Item .env.example .env  # set DB_PASSWORD, JWT_SECRET, FIREBASE_PROJECT_ID
+Copy-Item .env .env.test     # then set DB_NAME=chat_services_test in .env.test
+npm ci
+npm run build
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+npm run test:int
+npm run test:e2e
+npm run migration:run
+npm run migration:check
+```
+
+Every command should succeed. Then run `npm run start:dev`, check that `http://localhost:3000/docs` opens with `SWAGGER_ENABLED=true`, and stop it with Ctrl+C. Report any failure with its output. The things most likely to differ on Windows are line endings in `format:check`, the quoted emulator commands in `test:int` and `test:e2e`, and port 8080 being taken.
 
 ## Daily workflow (both systems)
 

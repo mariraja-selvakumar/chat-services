@@ -49,6 +49,7 @@ Create a folder only when it has content. No barrel `index.ts` files.
 ## DTO validation
 
 - Every body and query has a DTO class with `class-validator` decorators.
+- `RequestShapePipe` (`src/common/`) is registered before it; keep that order.
 - Global `ValidationPipe`: `whitelist: true`, `forbidNonWhitelisted: true`, `transform: true`.
 - Convert query values explicitly with `@Type(() => Number)`; do not enable implicit conversion.
 - Always bound strings and numbers (`@Min`, `@Max`). For text stored in PostgreSQL use `@StorableText(n)` from `src/common/string-rules.ts`, not `@MaxLength`: it counts characters as the column does and rejects NUL, both of which would otherwise cause a 500. Use `@MaxLength` for values that are never stored.

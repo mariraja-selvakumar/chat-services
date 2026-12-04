@@ -11,7 +11,8 @@
 - User and chat IDs are UUIDs, accepted in either letter case and returned in lowercase. Message IDs are 20-character Firestore auto IDs (`^[A-Za-z0-9]{20}$`).
 - Times are ISO 8601 UTC strings.
 - Successful responses return the resource directly, without an envelope.
-- Unknown body or query properties are rejected with 400.
+- Unknown body or query properties are rejected with 400, including names such as `__proto__`, `constructor` and `toString`.
+- A body or query nested more than five levels deep is rejected with 400.
 
 ## Errors
 
@@ -25,8 +26,10 @@ Common to all protected endpoints, not repeated below:
 
 | Status | When |
 | --- | --- |
-| 400 | Invalid body, query or path format |
+| 400 | Invalid body, query or path format. A body that is not valid JSON answers `Request body is not valid JSON`, without quoting it |
 | 401 | Token missing, malformed, expired or wrongly signed |
+| 413 | Body larger than 100 kB (also on public endpoints) |
+| 415 | Unsupported character set or content encoding |
 | 500 | Unexpected error (generic message) |
 | 503 | A data store is temporarily unavailable (`Service temporarily unavailable`); for Firestore, after at most 10 seconds (D-033) |
 

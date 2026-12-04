@@ -46,6 +46,8 @@ Rules not marked otherwise implement confirmed requirements. Specific choices ci
 ## Input validation
 
 - DTO validation with unknown properties rejected; all strings length-bounded.
+- `RequestShapePipe` runs first: deep nesting would overflow the validator, and property names inherited from `Object` would pass its unknown-property check.
+- A body that is not valid JSON gets a fixed message; the parser's own message quotes the request, which can contain a password.
 - Validate path parameters, including inside guards (guards run before pipes).
 - Message IDs must match `^[A-Za-z0-9]{20}$` before entering a Firestore path.
 - Parameterised queries only.

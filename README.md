@@ -3,7 +3,7 @@ A scalable chat backend (direct and group chats) built with NestJS, TypeScript, 
 
 ## Status
 
-**Phase 6: all six APIs.** Users can register and log in, create direct, self and group chats, manage group members, send and list messages, mark them as read, record last seen and list their chats. It has been tested against the Firestore emulator only, not a real Firebase project. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
+**Phase 7: tested on Manjaro; Windows not yet verified.** Users can register and log in, create direct, self and group chats, manage group members, send and list messages, mark them as read, record last seen and list their chats. It has been tested against the Firestore emulator only, not a real Firebase project. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
 
 ## Quick start
 

@@ -78,6 +78,7 @@
     "re2": false
   },
   "overrides": {
-    "superstatic": "^11.1.0"
+    "superstatic": "^11.1.0",
+    "tar": "^8.0.2"
   }
 }

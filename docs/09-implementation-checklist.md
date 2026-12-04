@@ -112,16 +112,16 @@ Tick a box only when the item is done **and verified**. Phase details are in the
 - [x] Return `participantLastSeenAt` in the chat list
 - [x] Unit, integration and e2e tests
 - [x] Build, lint, tests pass
-- [ ] Update docs, get approval, commit
+- [x] Update docs, get approval, commit
 
 ## Phase 7: Testing and quality assurance
 
-- [ ] Review coverage against goals
-- [ ] Complete the authorization test matrix
-- [ ] Cover the listed edge cases
-- [ ] Review logs and error responses for leaks
-- [ ] Run `npm audit` and assess findings
-- [ ] Run all suites from a clean clone on Manjaro
+- [x] Review coverage against goals
+- [x] Complete the authorization test matrix
+- [x] Cover the listed edge cases
+- [x] Review logs and error responses for leaks
+- [x] Run `npm audit` and assess findings
+- [x] Run all suites from a clean clone on Manjaro
 - [ ] Run all suites from a clean clone on Windows
 - [ ] Update docs, get approval, commit
 

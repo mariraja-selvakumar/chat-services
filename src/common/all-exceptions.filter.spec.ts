@@ -1,4 +1,9 @@
-import { ArgumentsHost, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  BadRequestException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 
 import { AllExceptionsFilter } from './all-exceptions.filter';
@@ -26,6 +31,24 @@ describe('AllExceptionsFilter', () => {
       'response',
       { statusCode: 404, message: 'Chat not found', error: 'Not Found' },
       404,
+    );
+  });
+
+  it("replaces the body parser's message, which quotes the request", () => {
+    const cause = Object.assign(new SyntaxError('..."password":Secret'), {
+      type: 'entity.parse.failed',
+    });
+
+    filter.catch(new BadRequestException(cause.message, { cause }), host);
+
+    expect(reply).toHaveBeenCalledWith(
+      'response',
+      {
+        statusCode: 400,
+        message: 'Request body is not valid JSON',
+        error: 'Bad Request',
+      },
+      400,
     );
   });
 

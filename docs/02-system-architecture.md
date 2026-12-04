@@ -18,11 +18,11 @@ One deployable application (a modular monolith). Clients never talk to PostgreSQ
 src/
 ├── main.ts                 bootstrap and listen
 ├── app.setup.ts            helmet, Swagger and shutdown hooks, shared with e2e tests
-├── app.module.ts           registers the global validation pipe and exception filter
+├── app.module.ts           registers the global pipes and exception filter
 ├── config/                 environment loading and validation
 ├── database/               DatabaseModule, TypeORM options, entity list, CLI data source, migrations/
 ├── firebase/               FirebaseModule: initialises the Admin app, provides Firestore
-├── common/                 current-user and public decorators, ID pipe, string rules, exception filter
+├── common/                 current-user and public decorators, ID pipe, string rules, request shape pipe, exception filter
 ├── auth/                   RefreshToken entity, register, login, refresh, logout, JWT strategy and guard
 ├── users/                  User entity, UsersService
 ├── chats/                  Chat and ChatMember entities, create chat, group members, membership guard
@@ -72,7 +72,7 @@ For `POST /chat/:chatId/message/send`:
 
 1. `JwtAuthGuard` verifies the token and attaches `{ userId }`.
 2. `ChatMemberGuard` checks that `chatId` is a well-formed UUID, then asks `ChatsService` for the user's membership (role and history start) and attaches it to the request.
-3. `ValidationPipe` validates the body.
+3. `RequestShapePipe` refuses deeply nested input and names that `ValidationPipe` would let through, then `ValidationPipe` validates the body.
 4. The controller calls `MessagesService.send(chatId, userId, dto)`.
 5. The service writes through the Firestore store and returns a response object.
 6. Any thrown error is turned into an HTTP response by Nest's exception handling.

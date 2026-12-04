@@ -40,6 +40,7 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 | D-032 | firebase-tools on Node 26 | Approved | Phase 5 |
 | D-033 | Time limit for Firestore calls | Approved | Phase 5 |
 | D-034 | Marking read without a transaction | Approved | Phase 6 |
+| D-035 | tar 8 for the development tools | Approved | Phase 7 |
 
 ## Approved (stated in the project brief)
 
@@ -321,6 +322,14 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 - **Decision:** No transaction. Check the message, then write only the reader's own `readBy` entry; an existing entry is kept.
 - **Reasoning:** Readers cannot overwrite one another, and the fields checked first never change. On the emulator, 99 simultaneous readers took under 0.3 seconds with none lost. The accepted exception to "first read time kept": if one user's calls overlap, the later time may replace the earlier by the time between them.
 - **Alternatives considered:** Keep the transaction; one receipt document per reader.
+- **Status:** Approved
+
+### D-035: tar 8 for the development tools
+- **Date:** 2026-12-04
+- **Context:** `npm audit` reported a high-severity issue in `tar`, which `firebase-tools` (D-022) pulls in. Every 7.x release is affected and `firebase-tools` accepts only 7.x.
+- **Decision:** An npm `overrides` entry makes it use `tar` 8.
+- **Reasoning:** Clears the only high-severity finding. `tar` is not part of the running application. Tests pass, and creating and extracting an archive the way `firebase-tools` does works; its deploy commands themselves are not used or tested. Remove the override once `firebase-tools` accepts `tar` 8.
+- **Alternatives considered:** Keep 7.x and record the finding as an exception.
 - **Status:** Approved
 
 ## Open questions
