@@ -36,7 +36,10 @@ describe('string rules', () => {
     expect(check({ text: '❤️❤️' }).invalid).toEqual(['text']);
   });
 
-  it.each([['a\u0000b'], [42], [null]])('rejects %j', (text) => {
-    expect(check({ text }).invalid).toEqual(['text']);
-  });
+  it.each([['a\u0000b'], ['a\ud800'], ['\udc00a'], [42], [null]])(
+    'rejects %j',
+    (text) => {
+      expect(check({ text }).invalid).toEqual(['text']);
+    },
+  );
 });

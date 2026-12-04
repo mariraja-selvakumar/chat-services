@@ -10,7 +10,11 @@ const database = {
   DB_NAME: 'chat_services',
 };
 
-const required = { ...database, JWT_SECRET: 'x'.repeat(32) };
+const required = {
+  ...database,
+  JWT_SECRET: 'x'.repeat(32),
+  FIREBASE_PROJECT_ID: 'demo-chat-services',
+};
 
 describe('validateEnvironment', () => {
   it('applies defaults to everything optional', () => {
@@ -24,6 +28,7 @@ describe('validateEnvironment', () => {
       REFRESH_TOKEN_EXPIRES_IN: 604_800,
       JWT_ISSUER: 'chat-services',
       JWT_AUDIENCE: 'chat-services-api',
+      FIRESTORE_DATABASE_ID: '(default)',
     });
   });
 
@@ -63,6 +68,7 @@ describe('validateEnvironment', () => {
     'DB_PASSWORD',
     'DB_NAME',
     'JWT_SECRET',
+    'FIREBASE_PROJECT_ID',
   ] as const)('requires %s', (name) => {
     for (const value of [undefined, '']) {
       expect(() => validateEnvironment({ ...required, [name]: value })).toThrow(
@@ -86,6 +92,7 @@ describe('validateEnvironment', () => {
     ['JWT_EXPIRES_IN', '0'],
     ['REFRESH_TOKEN_EXPIRES_IN', '7d'],
     ['JWT_ISSUER', ''],
+    ['FIRESTORE_DATABASE_ID', ''],
   ])('rejects %s="%s" and names the variable', (name, value) => {
     expect(() => validateEnvironment({ ...required, [name]: value })).toThrow(
       new RegExp(`Invalid environment configuration: .*${name}`),

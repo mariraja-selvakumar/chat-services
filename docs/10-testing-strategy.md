@@ -22,7 +22,8 @@
 - The setup **refuses to run** unless the database name ends in `_test`.
 - The schema suite drops the whole test schema before applying the migrations.
 - Firestore: emulator only, project ID `demo-chat-services` (a `demo-` ID cannot reach real resources). Clear data between tests with the emulator's REST delete endpoint.
-- The setup must **refuse to run** unless `FIRESTORE_EMULATOR_HOST` is set.
+- The setup **refuses to run** unless `FIRESTORE_EMULATOR_HOST` is set, and forces the project ID to `demo-chat-services` whatever `.env.test` says.
+- Empty the emulator with `emptyFirestore()` from `test/setup/test-firestore.ts`.
 
 ### End-to-end testing
 
@@ -59,7 +60,7 @@ await request(app.getHttpServer())
 - Integration and e2e suites share one database, so run them with `--runInBand`.
 - Close the app and connections in `afterAll`; do not use `--forceExit` to hide leaks.
 
-Emulator-backed scripts (from Phase 5) wrap the Jest command in `firebase emulators:exec --project demo-chat-services "<command>"`.
+`test:int` and `test:e2e` start the emulator around Jest with `firebase emulators:exec`, which needs Java 21+ and port 8080 free. Arguments added after `npm run test:int --` go to Firebase, not Jest; to run one file, start `npm run emulator` in another terminal and run Jest directly with `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`.
 
 ## Supertest
 

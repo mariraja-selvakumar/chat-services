@@ -89,6 +89,14 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   JWT_AUDIENCE: string = 'chat-services-api';
+
+  @IsString()
+  @IsNotEmpty()
+  FIREBASE_PROJECT_ID!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  FIRESTORE_DATABASE_ID: string = '(default)';
 }
 
 function validate<T extends object>(

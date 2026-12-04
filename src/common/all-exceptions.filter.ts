@@ -10,6 +10,7 @@ import {
 import { HttpAdapterHost } from '@nestjs/core';
 
 import { isDatabaseUnavailable } from '../database/database-unavailable';
+import { isFirestoreUnavailable } from '../firebase/firestore-unavailable';
 
 /**
  * Passes HTTP exceptions through unchanged. Anything else is logged and
@@ -41,7 +42,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       'Unhandled exception',
       exception instanceof Error ? exception.stack : typeof exception,
     );
-    const failure = isDatabaseUnavailable(exception)
+    const unavailable =
+      isDatabaseUnavailable(exception) || isFirestoreUnavailable(exception);
+    const failure = unavailable
       ? new ServiceUnavailableException('Service temporarily unavailable')
       : new InternalServerErrorException('Internal server error');
     httpAdapter.reply(response, failure.getResponse(), failure.getStatus());

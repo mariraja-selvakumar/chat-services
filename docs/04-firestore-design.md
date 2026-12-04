@@ -143,6 +143,14 @@ The owner states the project is empty and used only for this service. Before Pha
 - That it is still empty (no `chats` collection) and that no other application uses it.
 - The current Security Rules.
 
+## Time limits and outages (D-033)
+
+- Every public store method gives up after 10 seconds (`src/firebase/with-deadline.ts`), and the API answers 503. gRPC `UNAVAILABLE` and `DEADLINE_EXCEEDED` also become 503.
+- **Giving up does not cancel the work.** A send that returned 503 may still be saved once Firestore is reachable, so a retry can create a duplicate.
+- The delay between reconnection attempts is capped at 5 seconds. With the SDK default, requests kept failing long after an outage ended.
+- `Firestore.terminate()` is **not** called at shutdown: after an outage the SDK is still retrying, and closing the client under it crashes the process.
+- All of this was measured against the emulator with the connection refused. Behaviour against the real service has not been observed.
+
 ## Limits worth knowing
 
 - Documents are limited to 1 MiB, well above the message size here.

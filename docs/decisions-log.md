@@ -37,6 +37,8 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 | D-029 | Message history for added members | Approved | Phase 5 |
 | D-030 | Refresh tokens and logout | Approved | Phase 3 |
 | D-031 | Rate limit endpoints and values | Approved | Phase 3 |
+| D-032 | firebase-tools on Node 26 | Approved | Phase 5 |
+| D-033 | Time limit for Firestore calls | Approved | Phase 5 |
 
 ## Approved (stated in the project brief)
 
@@ -294,6 +296,22 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 - **Decision:** Per minute, per client IP address and per endpoint: register 5, login 5, refresh 20. Logout is not limited. Over the limit returns 429.
 - **Reasoning:** Slows password and token guessing without getting in the way of normal use.
 - **Alternatives considered:** 10 / 10 / 60; values configurable through environment variables; limiting logout too; register and login only.
+- **Status:** Approved
+
+### D-032: firebase-tools on Node 26
+- **Date:** 2026-12-04
+- **Context:** `firebase-tools` (D-022) depends on `superstatic` 10, which does not allow Node 26, so installation fails with `engine-strict`.
+- **Decision:** An npm `overrides` entry makes it use `superstatic` 11. `superstatic` serves Firebase Hosting, which is not used.
+- **Reasoning:** Keeps the Node version check strict. Remove the override once `firebase-tools` accepts Node 26 itself.
+- **Alternatives considered:** Turn off `engine-strict`; run the emulator without `firebase-tools`.
+- **Status:** Approved
+
+### D-033: Time limit for Firestore calls
+- **Date:** 2026-12-04
+- **Context:** With Firestore unreachable, the SDK kept requests waiting from 44 seconds to several minutes, and its timeout settings had no effect.
+- **Decision:** The application stops waiting after 10 seconds and answers 503, for reads and sends alike.
+- **Reasoning:** A request should fail in a predictable time. The accepted cost: the work is not cancelled, so a send that returned 503 may still be saved later, and retrying it may create a duplicate.
+- **Alternatives considered:** Limit reads only; no limit.
 - **Status:** Approved
 
 ## Open questions

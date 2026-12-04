@@ -81,23 +81,24 @@ Tick a box only when the item is done **and verified**. Phase details are in the
 - [x] Add the `typecheck` script
 - [x] Unit, integration and e2e tests, including authorization failures
 - [x] Build, lint, tests pass
-- [ ] Update docs, get approval, commit
+- [x] Update docs, get approval, commit
 
 ## Phase 5: Firestore messaging
 
 - [ ] Receive Firebase project details (Q1) and verify the project is empty
 - [ ] Set up local credentials outside the repository
-- [ ] Add `FirebaseModule` using Application Default Credentials
-- [ ] Add emulator configuration and test scripts
-- [ ] Message store and service
-- [ ] `POST /chat/:chatId/message/send` with batched `lastMessage`
-- [ ] `GET /chat/:chatId/messages` with limit and cursor
-- [ ] Apply history visibility in the message list, cursor and chat list
-- [ ] Add `lastMessage` and activity ordering to the chat list
-- [ ] Unit, integration (emulator) and e2e tests
+- [x] Add `FirebaseModule` using Application Default Credentials
+- [x] Add emulator configuration and test scripts
+- [x] Message store and service
+- [x] `POST /chat/:chatId/message/send` with batched `lastMessage`
+- [x] `GET /chat/:chatId/messages` with limit and cursor
+- [x] Apply history visibility in the message list, cursor and chat list
+- [x] Add `lastMessage` and activity ordering to the chat list
+- [x] Limit Firestore calls to 10 seconds and answer 503 (D-033)
+- [x] Unit, integration (emulator) and e2e tests
 - [ ] Manual check against the real project, with approval
 - [ ] Apply deny-all Firestore rules (D-024), after asking the owner
-- [ ] Build, lint, tests pass
+- [x] Build, lint, tests pass
 - [ ] Update docs, get approval, commit
 
 ## Phase 6: Read receipts and last seen

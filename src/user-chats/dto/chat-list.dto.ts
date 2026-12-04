@@ -2,11 +2,25 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { ChatResponseDto } from '../../chats/dto/chat-response.dto';
 
-export class ChatListItemDto extends ChatResponseDto {
-  // Message data is stored in Firestore and is not read yet.
-  @ApiProperty({ type: Object, nullable: true })
-  lastMessage!: null;
+export class LastMessageDto {
+  @ApiProperty()
+  id!: string;
 
+  @ApiProperty({ format: 'uuid' })
+  senderId!: string;
+
+  @ApiProperty()
+  preview!: string;
+
+  @ApiProperty({ format: 'date-time' })
+  createdAt!: string;
+}
+
+export class ChatListItemDto extends ChatResponseDto {
+  @ApiProperty({ type: LastMessageDto, nullable: true })
+  lastMessage!: LastMessageDto | null;
+
+  // Last seen is not recorded yet.
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   participantLastSeenAt!: null;
 }

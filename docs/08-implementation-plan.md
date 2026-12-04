@@ -54,7 +54,7 @@ From Phase 1 on, every phase's completion also requires `npm run build`, `npm ru
 
 - **Objective:** send and list messages.
 - **Scope:** `firebase` module, `messaging` module, APIs 2 and 3, history visibility (D-029), membership guard on both, `lastMessage` in the chat list (`lastSeen` stays an empty list in the message response until Phase 6), Firestore emulator setup for tests.
-- **Dependencies:** Phase 4; D-015, D-018, D-019, D-022, D-023, D-024, D-029; Firebase project details from the owner; Java 21+.
+- **Dependencies:** Phase 4; D-015, D-018, D-019, D-022, D-023, D-024, D-029, D-032, D-033; Firebase project details from the owner; Java 21+.
 - **Deliverables:** APIs 2 and 3.
 - **Completion criteria:** ordering and pagination behave as designed; non-members get 404; a manual check against the real project succeeds (with approval, using clearly identifiable test data).
 - **Testing:** unit tests with a mocked store; integration and e2e against the emulator, including page boundaries, cross-chat cursor rejection and history hidden from members added later.

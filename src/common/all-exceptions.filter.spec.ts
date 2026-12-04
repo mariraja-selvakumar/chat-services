@@ -40,6 +40,13 @@ describe('AllExceptionsFilter', () => {
       'Service Unavailable',
     ],
     [
+      'an unreachable Firestore',
+      Object.assign(new Error('14 UNAVAILABLE: 10.0.0.1'), { code: 14 }),
+      503,
+      'Service temporarily unavailable',
+      'Service Unavailable',
+    ],
+    [
       'anything else',
       new Error('relation "users" does not exist'),
       500,

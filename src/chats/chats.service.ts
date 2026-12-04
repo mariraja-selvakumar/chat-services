@@ -24,6 +24,8 @@ export interface UserChat {
   chat: ChatResponseDto;
   /** When that member joined. */
   joinedAt: Date;
+  /** Set for members added later: messages before it are hidden from them. */
+  historyFrom: Date | null;
 }
 
 export type ChatMembership = Pick<
@@ -37,6 +39,7 @@ type UserChatRow = {
   name: string | null;
   created_at: Date;
   joined_at: Date;
+  history_from: Date | null;
   member_count: number;
 } & (
   | { participant_id: string; participant_name: string }
@@ -46,7 +49,7 @@ type UserChatRow = {
 // One query for any number of chats. In a direct chat "participant" is the
 // other member; ordering by "is it me" falls back to the caller in a self chat.
 const USER_CHATS_SQL = `
-  SELECT c.id, c.type, c.name, c.created_at, me.joined_at,
+  SELECT c.id, c.type, c.name, c.created_at, me.joined_at, me.history_from,
          (SELECT count(*)::int FROM chat_members m
            WHERE m.chat_id = c.id) AS member_count,
          p.id AS participant_id, p.display_name AS participant_name
@@ -186,6 +189,7 @@ export class ChatsService {
 
     return rows.map((row) => ({
       joinedAt: row.joined_at,
+      historyFrom: row.history_from,
       chat: {
         id: row.id,
         type: row.type,

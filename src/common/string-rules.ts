@@ -1,6 +1,6 @@
 import { applyDecorators } from '@nestjs/common';
 import { Transform } from 'class-transformer';
-import { NotContains, ValidateBy, ValidationOptions } from 'class-validator';
+import { ValidateBy, ValidationOptions } from 'class-validator';
 
 function transformString(change: (value: string) => string): PropertyDecorator {
   return Transform(({ value }: { value: unknown }) =>
@@ -16,17 +16,28 @@ export function NormalizedEmail(): PropertyDecorator {
   return transformString((value) => value.trim().toLowerCase());
 }
 
+// NUL, which PostgreSQL cannot store, and unpaired surrogates, which are not
+// valid text and make Firestore fail.
+// Matching the control character is the point.
+// oxlint-disable-next-line eslint/no-control-regex
+const UNSTORABLE = /[\u0000\p{Surrogate}]/u;
+
 /**
- * For text stored in PostgreSQL. It counts characters the way varchar does
- * (@MaxLength skips some) and rejects NUL, which PostgreSQL cannot store.
+ * For text that is stored. It counts characters the way varchar does
+ * (@MaxLength skips some) and rejects what the databases cannot hold.
  */
 export function StorableText(
   maxLength: number,
   options?: ValidationOptions,
 ): PropertyDecorator {
   return applyDecorators(
-    NotContains('\u0000', {
-      message: '$property must not contain NUL characters',
+    ValidateBy({
+      name: 'storableCharacters',
+      validator: {
+        validate: (value: unknown) =>
+          typeof value !== 'string' || !UNSTORABLE.test(value),
+        defaultMessage: () => '$property contains characters that are not text',
+      },
     }),
     ValidateBy(
       {

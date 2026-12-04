@@ -3,15 +3,15 @@ A scalable chat backend (direct and group chats) built with NestJS, TypeScript, 
 
 ## Status
 
-**Phase 4: chat management.** Users can register and log in, create direct, self and group chats, manage group members and list their chats. **Messages are not implemented yet**, and there is no Firebase connection. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
+**Phase 5: messaging.** Users can register and log in, create direct, self and group chats, manage group members, send and list messages and list their chats. **Read receipts and last seen are not implemented yet.** It has been tested against the Firestore emulator only, not a real Firebase project. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
 
 ## Quick start
 
-Needs Node.js 26 and PostgreSQL 18 (see [development setup](docs/06-development-setup.md)).
+Needs Node.js 26 and PostgreSQL 18, plus Java 21+ for the tests (see [development setup](docs/06-development-setup.md)).
 
 ```bash
 npm ci
-cp .env.example .env       # then set DB_PASSWORD and JWT_SECRET
+cp .env.example .env       # then set DB_PASSWORD, JWT_SECRET and FIREBASE_PROJECT_ID
 npm run migration:run
 npm run start:dev          # Swagger UI: http://localhost:3000/docs
 npm run build
@@ -37,8 +37,9 @@ Available now:
 
 - `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`
 - `POST /chat/create`
+- `POST /chat/:chatId/message/send`, `GET /chat/:chatId/messages`
 - `GET` and `POST /chat/:chatId/members`, `DELETE /chat/:chatId/members/:userId`
-- `GET /user/:userId/chats` (last message and last seen are `null` for now)
+- `GET /user/:userId/chats` (last seen is `null` for now)
 
 The six required APIs:
 

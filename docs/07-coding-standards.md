@@ -84,6 +84,8 @@ Constructor injection with `private readonly`. No manual instantiation of servic
 
 - Import from modular entry points only: `firebase-admin/app`, `firebase-admin/firestore`.
 - Initialise once, in `FirebaseModule`, with `applicationDefault()`.
+- Wrap every public store method in `withDeadline` (D-033).
+- Do not call `Firestore.terminate()`.
 - Only the store classes in `messaging/` call Firestore; they accept and return plain typed objects.
 - Use typed converters or explicit mapping; do not cast `DocumentData` blindly.
 - Every query has a limit or reads known documents.

@@ -112,8 +112,9 @@ Authentication establishes who the caller is; membership is checked separately o
 - Services throw NestJS HTTP exceptions (`NotFoundException`, `BadRequestException`, and so on) for expected failures.
 - Expected database conflicts are translated at the point they occur, for example a unique violation (`23505`) during chat creation or registration.
 - One global filter logs unexpected errors and returns a generic 500. Stack traces, SQL, Firestore paths and SDK messages never reach the client.
+- Firestore calls are limited to 10 seconds (D-033; details in [Firestore design](04-firestore-design.md#time-limits-and-outages-d-033)).
 - If PostgreSQL cannot be reached or drops the connection, the response is a generic 503 (`src/database/database-unavailable.ts`). New connections give up after 5 seconds. A server that stops answering on an open connection is not detected: there is no query timeout.
-- Firestore "unavailable" and "deadline exceeded" errors are returned as 503 (Phase 5).
+- Firestore "unavailable" and "deadline exceeded" errors are returned as 503.
 - Error body format is defined in the [API specification](05-api-specification.md#errors).
 
 ## Cross-cutting

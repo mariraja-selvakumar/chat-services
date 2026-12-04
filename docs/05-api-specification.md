@@ -2,7 +2,7 @@
 
 **Confirmed:** the six endpoint methods and paths (sections 1 to 6), JWT authentication, and identifying the other participant by `participantId` (D-026).
 
-**Approved:** all other request body details, validation limits, response shapes, status codes, error cases, the `before` query parameter and the four authentication endpoints. See D-011 to D-014, D-016 to D-020 and D-027 to D-031. Group member and authentication endpoints are additional to the six.
+**Approved:** all other request body details, validation limits, response shapes, status codes, error cases, the `before` query parameter and the four authentication endpoints. See D-011 to D-014, D-016 to D-020, D-027 to D-031 and D-033. Group member and authentication endpoints are additional to the six.
 
 ## Conventions (D-020)
 
@@ -28,7 +28,7 @@ Common to all protected endpoints, not repeated below:
 | 400 | Invalid body, query or path format |
 | 401 | Token missing, malformed, expired or wrongly signed |
 | 500 | Unexpected error (generic message) |
-| 503 | A data store is temporarily unavailable (`Service temporarily unavailable`) |
+| 503 | A data store is temporarily unavailable (`Service temporarily unavailable`); for Firestore, after at most 10 seconds (D-033) |
 
 For `/chat/:chatId/...`: a chat that does not exist and a chat the caller is not a member of **both** return `404 Chat not found`, so membership is not revealed (D-014).
 
@@ -125,7 +125,7 @@ Response `201 Created`: a message object.
 | 400 | Invalid `content` |
 | 404 | Chat not found or caller not a member |
 
-Retrying after a network failure can create a duplicate; there is no idempotency key initially.
+Retrying after a network failure **or a 503** can create a duplicate: a send that timed out may still be saved (D-033). There is no idempotency key initially.
 
 ## 3. List messages
 
@@ -261,7 +261,7 @@ Response `200 OK`, most recent activity first: the visible `lastMessage.createdA
 }
 ```
 
-For groups, `participant` and `participantLastSeenAt` are `null`. `lastMessage` and `participantLastSeenAt` are also `null` when there is no visible value. They are added in Phases 5 and 6; the endpoint is first delivered in Phase 4 with both `null`.
+For groups, `participant` and `participantLastSeenAt` are `null`. `lastMessage` and `participantLastSeenAt` are also `null` when there is no visible value. `participantLastSeenAt` stays `null` until Phase 6.
 
 | Error | When |
 | --- | --- |
@@ -306,7 +306,7 @@ All three require authentication and membership of the chat (otherwise 404). Mem
 
 These are **not** among the six required APIs. All four are public (no access token).
 
-Register, login and refresh are rate limited per client IP address and per endpoint (D-031); every request counts, including invalid ones. Over the limit the response is `429` with `{ "statusCode": 429, "message": "Too many requests" }`. Text fields may not contain NUL characters, and lengths are counted in Unicode code points.
+Register, login and refresh are rate limited per client IP address and per endpoint (D-031); every request counts, including invalid ones. Over the limit the response is `429` with `{ "statusCode": 429, "message": "Too many requests" }`. Text fields may not contain NUL characters or unpaired surrogates, and lengths are counted in Unicode code points. This also applies to group names and message content.
 
 ### Register
 

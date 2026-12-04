@@ -8,6 +8,7 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { envFilePath } from './config/env-file';
 import { validateEnvironment } from './config/environment';
 import { DatabaseModule } from './database/database.module';
+import { MessagingModule } from './messaging/messaging.module';
 import { UserChatsModule } from './user-chats/user-chats.module';
 
 @Module({
@@ -20,6 +21,7 @@ import { UserChatsModule } from './user-chats/user-chats.module';
     DatabaseModule,
     AuthModule,
     ChatsModule,
+    MessagingModule,
     UserChatsModule,
   ],
   providers: [
