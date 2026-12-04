@@ -3,16 +3,18 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
+import { envFilePath } from './config/env-file';
 import { validateEnvironment } from './config/environment';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      // Tests never read a developer's .env file.
-      envFilePath: process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
+      envFilePath: envFilePath(),
       validate: validateEnvironment,
     }),
+    DatabaseModule,
   ],
   providers: [
     {

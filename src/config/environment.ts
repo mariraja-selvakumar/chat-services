@@ -3,6 +3,8 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
+  IsNotEmpty,
+  IsString,
   Max,
   Min,
   validateSync,
@@ -11,7 +13,45 @@ import {
 export const NODE_ENVIRONMENTS = ['development', 'test', 'production'] as const;
 export type NodeEnvironment = (typeof NODE_ENVIRONMENTS)[number];
 
-export class EnvironmentVariables {
+/** Only the exact strings "true" and "false" become booleans. */
+function BooleanString(): PropertyDecorator {
+  return Transform(({ value }: { value: unknown }) => {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return value;
+  });
+}
+
+/** What the application and the migration CLI both need. */
+export class DatabaseEnvironmentVariables {
+  @IsString()
+  @IsNotEmpty()
+  DB_HOST!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  DB_PORT: number = 5432;
+
+  @IsString()
+  @IsNotEmpty()
+  DB_USERNAME!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  DB_PASSWORD!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  DB_NAME!: string;
+
+  @BooleanString()
+  @IsBoolean()
+  DB_SSL: boolean = false;
+}
+
+export class EnvironmentVariables extends DatabaseEnvironmentVariables {
   @IsIn(NODE_ENVIRONMENTS)
   NODE_ENV: NodeEnvironment = 'development';
 
@@ -21,20 +61,16 @@ export class EnvironmentVariables {
   @Max(65535)
   PORT: number = 3000;
 
-  // Only the exact strings "true" and "false" are accepted.
-  @Transform(({ value }: { value: unknown }) => {
-    if (value === 'true') return true;
-    if (value === 'false') return false;
-    return value;
-  })
+  @BooleanString()
   @IsBoolean()
   SWAGGER_ENABLED: boolean = false;
 }
 
-export function validateEnvironment(
+function validate<T extends object>(
+  type: new () => T,
   config: Record<string, unknown>,
-): EnvironmentVariables {
-  const environment = plainToInstance(EnvironmentVariables, config);
+): T {
+  const environment = plainToInstance(type, config);
   const errors = validateSync(environment);
 
   if (errors.length > 0) {
@@ -46,4 +82,16 @@ export function validateEnvironment(
   }
 
   return environment;
+}
+
+export function validateEnvironment(
+  config: Record<string, unknown>,
+): EnvironmentVariables {
+  return validate(EnvironmentVariables, config);
+}
+
+export function validateDatabaseEnvironment(
+  config: Record<string, unknown>,
+): DatabaseEnvironmentVariables {
+  return validate(DatabaseEnvironmentVariables, config);
 }

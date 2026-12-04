@@ -19,7 +19,8 @@
 ### Integration testing
 
 - PostgreSQL: database `chat_services_test` only. Build it by running migrations, never `synchronize`. Truncate tables between tests.
-- The setup must **refuse to run** unless the database name ends in `_test`.
+- The setup **refuses to run** unless the database name ends in `_test`.
+- The schema suite drops the whole test schema before applying the migrations.
 - Firestore: emulator only, project ID `demo-chat-services` (a `demo-` ID cannot reach real resources). Clear data between tests with the emulator's REST delete endpoint.
 - The setup must **refuse to run** unless `FIRESTORE_EMULATOR_HOST` is set.
 
@@ -39,7 +40,8 @@ await request(app.getHttpServer())
 
 ## Jest configuration
 
-- Jest 30 with `ts-jest`, `testEnvironment: node`. Unit: `jest.config.json`. E2e: `test/jest-e2e.json` (files in `test/e2e/`). The integration configuration arrives in Phase 2.
+- Jest 30 with `ts-jest`, `testEnvironment: node`. Unit: `jest.config.json`. Integration: `test/jest-int.json`. E2e: `test/jest-e2e.json`.
+- Integration and e2e suites load `test/setup/require-test-database.ts`, which reads `.env.test` and stops the run unless `NODE_ENV` is `test` and `DB_NAME` ends in `_test`.
 - Both load `reflect-metadata` through `setupFiles`, which decorator metadata needs outside the running app.
 - Nest 12 packages are ESM-only, so Jest needs Node 24.9+ **and** the `--experimental-vm-modules` flag (verified in Phase 1: without it the suite fails with "Must use import to load ES Module"). The scripts pass it without shell variable syntax:
 

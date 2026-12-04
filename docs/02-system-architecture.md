@@ -20,7 +20,7 @@ src/
 ├── app.setup.ts            Swagger and shutdown hooks, shared with e2e tests
 ├── app.module.ts           registers the global validation pipe and exception filter
 ├── config/                 environment loading and validation
-├── database/               TypeORM options, CLI data source, migrations/
+├── database/               DatabaseModule, TypeORM options, entity list, CLI data source, migrations/
 ├── firebase/               FirebaseModule: initialises the Admin app, provides Firestore
 ├── common/                 current-user decorator, public decorator, exception filter
 ├── auth/                   RefreshToken entity, register, login, refresh, logout, JWT strategy and guard

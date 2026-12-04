@@ -1,0 +1,10 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "..",
+  "testEnvironment": "node",
+  "setupFiles": ["reflect-metadata", "<rootDir>/test/setup/require-test-database.ts"],
+  "testRegex": "test/integration/.*\\.int-spec\\.ts$",
+  "transform": {
+    "^.+\\.ts$": "ts-jest"
+  }
+}

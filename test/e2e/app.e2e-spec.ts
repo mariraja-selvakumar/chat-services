@@ -1,9 +1,11 @@
 import { Body, Controller, Get, INestApplication, Post } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+import { getDataSourceToken } from '@nestjs/typeorm';
 import { IsInt, Min } from 'class-validator';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { DataSource } from 'typeorm';
 
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/app.setup';
@@ -34,16 +36,16 @@ async function createApp(options: {
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
     controllers: [ProbeController],
-  })
-    // configureApp reads only SWAGGER_ENABLED, so the result does not depend
-    // on the developer's shell.
-    .overrideProvider(ConfigService)
-    .useValue({ get: () => options.swaggerEnabled })
-    .compile();
+  }).compile();
 
   const app = moduleRef.createNestApplication<INestApplication<App>>({
     logger: false,
   });
+  // Make the result independent of the developer's shell. Applied after
+  // compile(), because the database settings are read from ConfigService too.
+  jest
+    .spyOn(moduleRef.get(ConfigService), 'get')
+    .mockReturnValue(options.swaggerEnabled);
   configureApp(app);
   await app.init();
   return app;
@@ -58,6 +60,14 @@ describe('Application (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
+  });
+
+  it('connects to the database', async () => {
+    const dataSource = app.get<DataSource>(getDataSourceToken());
+
+    await expect(dataSource.query('SELECT 1 AS one')).resolves.toEqual([
+      { one: 1 },
+    ]);
   });
 
   it('answers unknown routes with 404', async () => {

@@ -2,7 +2,7 @@
 
 Main instruction file for all work in `chat-services`, a chat backend for direct and group chats (NestJS, TypeScript, PostgreSQL, Firestore).
 
-**Current state:** Phase 1 (project initialization). No API endpoints, database or Firebase code yet. Update this line when a phase is completed and approved.
+**Current state:** Phase 2 (database entities and migrations). No API endpoints or Firebase code yet. Update this line when a phase is completed and approved.
 
 ## Read first
 
@@ -81,8 +81,9 @@ npm run build
 npm run lint
 npm run format:check
 npm test
-npm run test:int   # from Phase 2
-npm run test:e2e
+npm run test:int         # needs PostgreSQL and .env.test
+npm run test:e2e         # needs PostgreSQL and .env.test
+npm run migration:check  # entities and database must match
 ```
 
 If a command fails or cannot run, say so with the output. Do not mark the related checklist item.

@@ -32,20 +32,20 @@ Tick a box only when the item is done **and verified**. Phase details are in the
 - [x] Verify `npm ci`, build, lint, tests on Manjaro
 - [x] Record Windows as not yet verified (verified in Phase 7)
 - [x] Confirm `git status` shows no ignored-but-needed or secret files
-- [ ] Update docs, get approval, commit
+- [x] Update docs, get approval, commit
 
 ## Phase 2: PostgreSQL entities, relationships and migrations
 
-- [ ] Create development and test databases
-- [ ] Configure TypeORM with `synchronize: false`
-- [ ] Add `User`, `Chat`, `ChatMember`, `RefreshToken` entities
-- [ ] Add CLI data source and migration scripts
-- [ ] Add the `test:int` script and test-database safety check
-- [ ] Generate, review and edit the initial migration
-- [ ] Verify run → revert → run on an empty database
-- [ ] Verify no pending schema difference afterwards
-- [ ] Integration tests for constraints and keys
-- [ ] Build, lint, tests pass
+- [ ] Create development and test databases on the local PostgreSQL (so far only in a temporary container)
+- [x] Configure TypeORM with `synchronize: false`
+- [x] Add `User`, `Chat`, `ChatMember`, `RefreshToken` entities
+- [x] Add CLI data source and migration scripts
+- [x] Add the `test:int` script and test-database safety check
+- [x] Generate, review and edit the initial migration
+- [x] Verify run → revert → run on an empty database
+- [x] Verify no pending schema difference afterwards
+- [x] Integration tests for constraints and keys
+- [x] Build, lint, tests pass
 - [ ] Update docs, get approval, commit
 
 ## Phase 3: Authentication and user management

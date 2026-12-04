@@ -3,20 +3,22 @@ A scalable chat backend (direct and group chats) built with NestJS, TypeScript, 
 
 ## Status
 
-**Phase 1: project initialization.** The application starts, validates its configuration and can serve Swagger UI. It has **no API endpoints, database or Firebase connection yet**. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
+**Phase 2: database schema.** The application connects to PostgreSQL, has migrations for its tables and can serve Swagger UI. It has **no API endpoints or Firebase connection yet**. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
 
 ## Quick start
 
-Needs Node.js 26 (see [development setup](docs/06-development-setup.md)).
+Needs Node.js 26 and PostgreSQL 18 (see [development setup](docs/06-development-setup.md)).
 
 ```bash
 npm ci
-cp .env.example .env
+cp .env.example .env       # then set your database password
+npm run migration:run
 npm run start:dev          # Swagger UI: http://localhost:3000/docs
 npm run build
 npm run lint
 npm test
-npm run test:e2e
+npm run test:int           # needs .env.test
+npm run test:e2e           # needs .env.test
 ```
 
 ## How data is split

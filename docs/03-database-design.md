@@ -99,6 +99,9 @@ No other indexes until a query needs one.
 - Explicit column types; `timestamptz` for all times.
 - Relations are lazy-free and not eager: load them explicitly in queries.
 - Constraints and indexes are given explicit names so errors can be matched reliably.
+- Relation properties use `Relation<...>` with a type-only import, which `isolatedModules` requires and which avoids circular-import errors.
+- Register every entity in `src/database/entities.ts`.
+- `repository.insert()` writes generated values back into the object passed to it; do not reuse that object.
 - UUID generation uses PostgreSQL's built-in `gen_random_uuid()`. Configure TypeORM accordingly (its default expects the `uuid-ossp` extension) and check the generated migration in Phase 2.
 
 ## Data integrity
@@ -121,7 +124,19 @@ No other indexes until a query needs one.
 - A single CLI data source (`src/database/data-source.ts`) reads the same environment variables as the application.
 - Migrations are run from compiled output (`dist/`), which works the same on both operating systems without `ts-node`.
 - Generate, then **read and edit** the SQL before committing. Every migration has a working `down`.
+- **Watch for data loss:** for some changes (a column length, for example) TypeORM generates `DROP COLUMN` followed by `ADD COLUMN`. Rewrite these as `ALTER COLUMN ... TYPE`.
+- Add each new migration to the list in `src/database/migrations/index.ts`; a unit test fails if one is missing.
 - Never edit a migration that has been committed; add a new one.
 - Migrations are run explicitly by a command, not automatically at application start.
 - Verify on an empty database: run all → revert → run again.
 - The test database is built by the same migrations.
+
+| Command | Does |
+| --- | --- |
+| `npm run migration:generate -- src/database/migrations/<Name>` | Writes a migration from entity changes |
+| `npm run migration:check` | Fails if entities and database differ |
+| `npm run migration:run` | Applies pending migrations |
+| `npm run migration:revert` | Reverts the latest one |
+| `npm run migration:show` | Lists applied and pending migrations |
+
+Each builds first and acts on the database named in `.env`.

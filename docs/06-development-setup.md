@@ -2,9 +2,9 @@
 
 Covers Manjaro Linux and Windows 10/11. Only installation differs between them; configuration, environment variables and npm commands are identical.
 
-> **Status after Phase 1:** the application starts and its unit and e2e tests run. Database and Firebase steps are needed from Phases 2 and 5. Versions follow D-007 and D-008 (**Approved**).
+> **Status after Phase 2:** the application needs a PostgreSQL database to start. Firebase steps are needed from Phase 5. Versions follow D-007 and D-008 (**Approved**).
 >
-> **Verified:** `npm ci`, build, lint, tests and startup on Manjaro with Node 26.13.1. The `fnm` installation steps have **not** been run. **Windows is not yet verified** (planned by Phase 7).
+> **Verified** on Manjaro with Node 26.13.1: `npm ci`, build, lint, tests, migrations and startup, against a temporary PostgreSQL 18.7 container with the role and databases below. The **local PostgreSQL installation steps and the `fnm` steps have not been run**. **Windows is not yet verified** (planned by Phase 7).
 
 ## What you need
 
@@ -177,7 +177,9 @@ Generate a JWT secret on either system:
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
-When `NODE_ENV` is `test` (Jest sets it), the application reads `.env.test` (ignored by Git) instead of `.env`.
+When `NODE_ENV` is `test` (Jest sets it), the application reads `.env.test` (ignored by Git) instead of `.env`. Create `.env.test` with the same `DB_` variables and `DB_NAME=chat_services_test`.
+
+`DB_HOST`, `DB_USERNAME`, `DB_PASSWORD` and `DB_NAME` are required. Variables already set in the shell take precedence over the file.
 
 ## Running the application
 
@@ -186,7 +188,7 @@ Available from the phase that introduces each script:
 ```bash
 npm ci
 npm run build
-npm run migration:run      # Phase 2
+npm run migration:run      # creates or updates the tables
 npm run start:dev
 ```
 
@@ -197,8 +199,8 @@ Swagger UI: `http://localhost:3000/docs` when `SWAGGER_ENABLED=true`.
 ```bash
 npm test                   # unit tests, no external services
 npm run test:cov
-npm run test:int           # from Phase 2: PostgreSQL (and the emulator from Phase 5)
-npm run test:e2e           # Phase 1 smoke test; PostgreSQL from Phase 2, emulator from Phase 5
+npm run test:int           # PostgreSQL (and the emulator from Phase 5); erases the test database
+npm run test:e2e           # PostgreSQL (and the emulator from Phase 5)
 ```
 
 ## Daily workflow (both systems)
