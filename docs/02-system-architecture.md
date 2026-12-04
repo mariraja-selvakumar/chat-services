@@ -16,8 +16,9 @@ One deployable application (a modular monolith). Clients never talk to PostgreSQ
 
 ```text
 src/
-├── main.ts                 bootstrap: global pipe, filter, Swagger, shutdown hooks
-├── app.module.ts
+├── main.ts                 bootstrap and listen
+├── app.setup.ts            Swagger and shutdown hooks, shared with e2e tests
+├── app.module.ts           registers the global validation pipe and exception filter
 ├── config/                 environment loading and validation
 ├── database/               TypeORM options, CLI data source, migrations/
 ├── firebase/               FirebaseModule: initialises the Admin app, provides Firestore

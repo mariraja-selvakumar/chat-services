@@ -2,7 +2,7 @@
 
 Main instruction file for all work in `chat-services`, a chat backend for direct and group chats (NestJS, TypeScript, PostgreSQL, Firestore).
 
-**Current state:** Phase 0 (documentation). No application code exists yet. Update this line when a phase is completed and approved.
+**Current state:** Phase 1 (project initialization). No API endpoints, database or Firebase code yet. Update this line when a phase is completed and approved.
 
 ## Read first
 
@@ -76,11 +76,10 @@ Documents mark design points as **Confirmed** (stated in the project brief), **A
 
 ## Verification commands
 
-Available once Phase 1 creates `package.json`:
-
 ```bash
 npm run build
 npm run lint
+npm run format:check
 npm test
 npm run test:int   # from Phase 2
 npm run test:e2e

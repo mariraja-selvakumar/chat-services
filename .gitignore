@@ -155,3 +155,12 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Keep the lockfile even if a personal global ignore excludes it
+!package-lock.json
+
+# Service account keys (safety net; keys belong outside the repository)
+*firebase-adminsdk*.json
+*firebase-key*.json
+*service-account*.json
+*serviceAccount*.json

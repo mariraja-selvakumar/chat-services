@@ -65,7 +65,7 @@ Rules not marked otherwise implement confirmed requirements. Specific choices ci
 - Never paste it into chat, tickets or logs, and never share one key between developers.
 - Prefer a dedicated account with only `roles/datastore.user` over the default Firebase Admin account (D-023).
 - Delete unused keys. Revoke immediately if exposed.
-- The current `.gitignore` has **no** pattern for key files. Phase 1 adds patterns such as `*firebase-adminsdk*.json` and `*service-account*.json` as a safety net.
+- `.gitignore` ignores common key file names (such as `*firebase-adminsdk*.json` and `*service-account*.json`). This is only a safety net: a differently named key would not be ignored.
 
 ## Firestore access restrictions (D-024)
 

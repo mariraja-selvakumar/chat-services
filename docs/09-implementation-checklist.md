@@ -11,27 +11,27 @@ Tick a box only when the item is done **and verified**. Phase details are in the
 - [x] Owner decides D-006 (branch name: keep `master`)
 - [x] Owner approves or rejects the decisions needed for Phase 1 (D-007, D-008, D-009, D-020)
 - [x] Show changes, staged files and commit message; get approval
-- [ ] Commit Phase 0
+- [x] Commit Phase 0
 
 ## Phase 1: NestJS project initialization
 
-- [ ] Re-check versions in the overview
+- [x] Re-check versions in the overview
 - [ ] Install fnm and Node 26 locally
-- [ ] Scaffold a CommonJS NestJS project in a temporary directory and merge it in
-- [ ] Pin TypeScript 6.0.x and enable strict options
-- [ ] Add `engines`, `.npmrc`, `.node-version`
-- [ ] Add `.gitattributes`
-- [ ] `.gitignore`: add `!package-lock.json` and Firebase key patterns
-- [ ] Configure lint and format with `no-explicit-any` as an error
-- [ ] Configure Jest, including loading ESM-only Nest packages
-- [ ] Add configuration module with startup validation
-- [ ] Add `.env.example`
-- [ ] Add global validation pipe, exception filter, shutdown hooks
-- [ ] Add Swagger behind `SWAGGER_ENABLED`
-- [ ] Add unit and e2e smoke tests
-- [ ] Verify `npm ci`, build, lint, tests on Manjaro
-- [ ] Record Windows as not yet verified (verified in Phase 7)
-- [ ] Confirm `git status` shows no ignored-but-needed or secret files
+- [x] Scaffold a CommonJS NestJS project in a temporary directory and merge it in
+- [x] Pin TypeScript 6.0.x and enable strict options
+- [x] Add `engines`, `.npmrc`, `.node-version`
+- [x] Add `.gitattributes`
+- [x] `.gitignore`: add `!package-lock.json` and Firebase key patterns
+- [x] Configure lint and format with `no-explicit-any` as an error
+- [x] Configure Jest, including loading ESM-only Nest packages
+- [x] Add configuration module with startup validation
+- [x] Add `.env.example`
+- [x] Add global validation pipe, exception filter, shutdown hooks
+- [x] Add Swagger behind `SWAGGER_ENABLED`
+- [x] Add unit and e2e smoke tests
+- [x] Verify `npm ci`, build, lint, tests on Manjaro
+- [x] Record Windows as not yet verified (verified in Phase 7)
+- [x] Confirm `git status` shows no ignored-but-needed or secret files
 - [ ] Update docs, get approval, commit
 
 ## Phase 2: PostgreSQL entities, relationships and migrations

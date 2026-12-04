@@ -94,7 +94,7 @@ See the [testing strategy](10-testing-strategy.md). Name tests after behaviour (
 ## Code quality
 
 - `npm run build`, `npm run lint` and tests pass before a change is reported complete.
-- Linting with oxlint and formatting with Prettier (D-008).
+- Linting with oxlint (type-aware, warnings fail) and formatting with Prettier (D-008): `npm run lint`, `npm run format`, `npm run format:check`.
 - No dead code, commented-out code or unexplained `TODO`s.
 - Comments explain why, not what.
 - No abstraction (generic base classes, wrappers, interfaces with one implementation) until a second real use exists.

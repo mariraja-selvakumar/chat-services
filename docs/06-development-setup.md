@@ -2,7 +2,9 @@
 
 Covers Manjaro Linux and Windows 10/11. Only installation differs between them; configuration, environment variables and npm commands are identical.
 
-> **Phase 0 note:** there is no application yet. Sections "Running the application" and "Running tests" describe what Phase 1 and later must provide. Versions follow D-007 and D-008, which are **Approved**.
+> **Status after Phase 1:** the application starts and its unit and e2e tests run. Database and Firebase steps are needed from Phases 2 and 5. Versions follow D-007 and D-008 (**Approved**).
+>
+> **Verified:** `npm ci`, build, lint, tests and startup on Manjaro with Node 26.13.1. The `fnm` installation steps have **not** been run. **Windows is not yet verified** (planned by Phase 7).
 
 ## What you need
 
@@ -93,14 +95,14 @@ node -v
 npm -v
 ```
 
-Phase 1 adds a `.node-version` file (`26`), so fnm selects the version automatically, and an `engines` field with `engine-strict=true` in a project `.npmrc`, so the wrong major fails early.
+The repository has a `.node-version` file (`26`), so fnm selects the version automatically, and an `engines` field with `engine-strict=true` in `.npmrc`, so the wrong major fails early.
 
 npm rules:
 
 - npm only; never yarn or pnpm. Commit `package-lock.json`.
 - `npm ci` for a clean install from the lockfile; `npm install <name>` only when changing dependencies.
 - Do not upgrade npm globally; use the version bundled with Node 26.
-- Dependency install scripts are restricted in current npm (blocked by default in npm 12). If a package such as `argon2` needs one, review it and record the approval in `package.json` (`npm approve-scripts`).
+- Dependency install scripts are restricted in current npm (blocked by default in npm 12). Review each one and record the decision in the `allowScripts` field of `package.json` (`npm install-scripts approve <package>` or `deny`). `@scarf/scarf` (analytics) and `@parcel/watcher` (rebuilds a prebuilt binary) are denied.
 
 ### Check your global Git ignore
 
@@ -111,7 +113,7 @@ git config --get core.excludesfile
 git check-ignore -v --no-index package-lock.json .node-version .env.example
 ```
 
-Each output line is `source:line:pattern  path`. A pattern beginning with `!`, or no line for a file, means it is **not** ignored. On the machine used for Phase 0, a global rule ignores `package-lock.json` (and `.nvmrc`), so the lockfile would silently be left out of commits. Phase 1 adds `!package-lock.json` to the repository `.gitignore`, which overrides the global rule.
+Each output line is `source:line:pattern  path`. A pattern beginning with `!`, or no line for a file, means it is **not** ignored. On the machine used for Phase 0, a global rule ignores `package-lock.json` (and `.nvmrc`), so the lockfile would silently be left out of commits. The repository `.gitignore` contains `!package-lock.json`, which overrides the global rule.
 
 ## Firebase
 
@@ -146,7 +148,7 @@ Used by automated tests, and optionally for development. It runs locally, needs 
 
 ## Environment variables
 
-Phase 1 adds `.env.example` with placeholder values only. Copy it to `.env` (`cp .env.example .env`, which also works in PowerShell) and fill it in. `.env` is never committed.
+`.env.example` holds placeholder values only and gains variables as phases need them. Copy it to `.env` (`cp .env.example .env`, which also works in PowerShell) and fill it in. `.env` is never committed.
 
 | Variable | Example | Needed from | Notes |
 | --- | --- | --- | --- |
@@ -175,7 +177,7 @@ Generate a JWT secret on either system:
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
-Test settings go in `.env.test` (ignored by Git).
+When `NODE_ENV` is `test` (Jest sets it), the application reads `.env.test` (ignored by Git) instead of `.env`.
 
 ## Running the application
 
@@ -211,7 +213,7 @@ npm run test:e2e           # Phase 1 smoke test; PostgreSQL from Phase 2, emulat
 | PostgreSQL control | `systemctl` | Services (`services.msc`), service `postgresql-x64-18` |
 | `psql` admin login | `sudo -u postgres psql` | `psql -U postgres -h localhost` |
 | Path style in `.env` | `/home/...` | `C:/Users/...` |
-| Line endings | LF | LF too: Phase 1 adds `.gitattributes` (`* text=auto eol=lf`) |
+| Line endings | LF | LF too, enforced by `.gitattributes` |
 | File name case | Sensitive | Insensitive: match import casing exactly |
 
 ## Troubleshooting
@@ -227,7 +229,7 @@ npm run test:e2e           # Phase 1 smoke test; PostgreSQL from Phase 2, emulat
 | Firestore `PERMISSION_DENIED` | The account lacks Firestore access, or the project ID is wrong |
 | Firestore `NOT_FOUND` on first call | Wrong project ID or database ID |
 | Emulator will not start | `java -version` must be 21+; port 8080 must be free |
-| `ERR_REQUIRE_ASYNC_MODULE` or `ERR_REQUIRE_ESM` in Jest | Node older than 24.9, or the test script is missing its Node flag ([testing strategy](10-testing-strategy.md#jest-configuration)) |
+| `ERR_REQUIRE_ASYNC_MODULE` or `ERR_REQUIRE_ESM` in Jest | Node older than 24.9, or Jest was run without `--experimental-vm-modules`; use the npm scripts ([testing strategy](10-testing-strategy.md#jest-configuration)) |
 | `EADDRINUSE` on port 3000 | Change `PORT` or stop the other process |
 | TypeScript or Nest CLI errors after installing packages | TypeScript 7 was installed; pin `typescript@~6.0` |
 | Native module fails to load | Its install script was blocked; see the npm rules above |

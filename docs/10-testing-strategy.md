@@ -39,14 +39,16 @@ await request(app.getHttpServer())
 
 ## Jest configuration
 
-- Jest 30 with `ts-jest`, `testEnvironment: node`; one configuration each for unit, integration and e2e.
-- Nest 12 packages are ESM-only. Jest can load them from a CommonJS project only on Node 24.9+, and Jest's documentation indicates the `--experimental-vm-modules` flag. Invoke it in a cross-platform way, without shell variable syntax:
+- Jest 30 with `ts-jest`, `testEnvironment: node`. Unit: `jest.config.json`. E2e: `test/jest-e2e.json` (files in `test/e2e/`). The integration configuration arrives in Phase 2.
+- Both load `reflect-metadata` through `setupFiles`, which decorator metadata needs outside the running app.
+- Nest 12 packages are ESM-only, so Jest needs Node 24.9+ **and** the `--experimental-vm-modules` flag (verified in Phase 1: without it the suite fails with "Must use import to load ES Module"). The scripts pass it without shell variable syntax:
 
   ```json
-  "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.config.json"
   ```
 
-  Verify in Phase 1 whether the flag is needed, and update this section. If Jest proves unworkable, raise it as a decision; do not switch test runners silently.
+  Node prints an `ExperimentalWarning` for this. Do not switch test runners without a decision.
+- `AppModule` reads configuration when it is imported. In e2e tests, override providers instead of changing `process.env` afterwards.
 - `ts-jest` requires TypeScript below 7.
 - Integration and e2e suites share one database, so run them with `--runInBand`.
 - Close the app and connections in `afterAll`; do not use `--forceExit` to hide leaks.
