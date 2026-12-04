@@ -19,7 +19,7 @@
 
 **Confirmed:** Node.js, NestJS, TypeScript (strict mode), PostgreSQL, TypeORM, Firebase Admin SDK (Firestore), JWT authentication with Passport, class-validator, class-transformer, Swagger, Jest, Supertest, npm.
 
-**Approved versions (D-007, D-008).** Checked against the npm registry and release pages on 2026-12-04; re-check at the start of Phase 1.
+**Approved versions (D-007, D-008).** Checked against the npm registry and release pages on 2026-12-04.
 
 | Component | Version | Latest seen | Why this line |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@
 | Supertest | 7.x | 7.3.2 | Current |
 | PostgreSQL | 18.x | 19.0 | Manjaro's repository ships 18; 19 was released in November 2026 |
 
-Supporting packages the confirmed stack implies: `@nestjs/config`, `@nestjs/typeorm`, `@nestjs/passport`, `@nestjs/jwt`, `passport`, `passport-jwt`, `@nestjs/swagger`. Password hashing adds `argon2` (**Approved**, D-012).
+Supporting packages the confirmed stack implies: `@nestjs/config`, `@nestjs/typeorm`, `@nestjs/passport`, `@nestjs/jwt`, `passport`, `passport-jwt`, `@nestjs/swagger`. Security uses `@nestjs/throttler` and `helmet` (**Approved**, D-025). Password hashing adds `argon2` (**Approved**, D-012).
 
 ## Scope
 

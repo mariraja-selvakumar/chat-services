@@ -18,6 +18,7 @@ import {
 } from '@nestjs/swagger';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 
+import { ApiBodyErrors } from '../common/api-docs.decorators';
 import { Public } from '../common/public.decorator';
 import { UserResponseDto } from '../users/dto/user-response.dto';
 import { AuthService } from './auth.service';
@@ -36,6 +37,7 @@ const credentialLimit = {
 };
 
 @ApiTags('auth')
+@ApiBodyErrors()
 @ApiBadRequestResponse({ description: 'Invalid input' })
 @Public()
 @Controller('auth')

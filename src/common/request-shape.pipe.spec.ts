@@ -45,6 +45,29 @@ describe('RequestShapePipe', () => {
     );
   });
 
+  const object = (size: number) =>
+    Object.fromEntries(Array.from({ length: size }, (_, i) => [`k${i}`, i]));
+  const list = (size: number) => Array.from({ length: size }, () => 'x');
+
+  it('allows 20 properties and refuses 21, at any level', () => {
+    expect(() => pipe.transform(object(20), body)).not.toThrow();
+    expect(() => pipe.transform(object(21), body)).toThrow(BadRequestException);
+    expect(() => pipe.transform(object(21), query)).toThrow(
+      BadRequestException,
+    );
+    expect(() => pipe.transform({ a: object(21) }, body)).toThrow(
+      BadRequestException,
+    );
+  });
+
+  it('allows 100 items and refuses 101, at any level', () => {
+    expect(() => pipe.transform(list(100), body)).not.toThrow();
+    expect(() => pipe.transform(list(101), body)).toThrow(BadRequestException);
+    expect(() => pipe.transform({ ids: list(101) }, body)).toThrow(
+      BadRequestException,
+    );
+  });
+
   it('leaves path parameters and custom values alone', () => {
     const value = nested(10);
 

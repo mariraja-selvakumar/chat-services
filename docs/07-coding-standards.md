@@ -3,7 +3,7 @@
 ## TypeScript
 
 - `"strict": true` (**Confirmed**), plus `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noImplicitReturns`, `forceConsistentCasingInFileNames`.
-- Check the scaffolded `tsconfig.json`: do not keep any option that relaxes `strict`.
+- Do not add any `tsconfig.json` option that relaxes `strict`.
 - Stay on TypeScript 6.0.x (D-008).
 - No `any`; the linter treats it as an error. Use `unknown` and narrow.
 - No `@ts-ignore`. If `@ts-expect-error` is unavoidable, state why on the same line.

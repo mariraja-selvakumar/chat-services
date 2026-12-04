@@ -3,23 +3,45 @@ A scalable chat backend (direct and group chats) built with NestJS, TypeScript, 
 
 ## Status
 
-**Phase 7: tested on Manjaro; Windows not yet verified.** Users can register and log in, create direct, self and group chats, manage group members, send and list messages, mark them as read, record last seen and list their chats. It has been tested against the Firestore emulator only, not a real Firebase project. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
+**All six APIs are built and tested on Manjaro Linux.** Users can register and log in, create direct, self and group chats, manage group members, send and list messages, mark them as read, record last seen and list their chats.
+
+Before relying on it, note what is **not** done:
+
+- It has only run against the Firestore emulator, never a real Firebase project: project details, credentials, a live check and the deny-all security rules are open.
+- It has not been verified on Windows ([steps](docs/06-development-setup.md#verifying-on-windows)).
+- No load testing, and no deployment setup. Before putting it behind a reverse proxy, read [transport and abuse protection](docs/11-security-guidelines.md#transport-and-abuse-protection).
 
 ## Quick start
 
-Needs Node.js 26 and PostgreSQL 18, plus Java 21+ for the tests (see [development setup](docs/06-development-setup.md)).
+First install Node.js 26, PostgreSQL 18 and Java 21+, and create the databases: see [development setup](docs/06-development-setup.md). Then:
 
 ```bash
 npm ci
-cp .env.example .env       # then set DB_PASSWORD, JWT_SECRET and FIREBASE_PROJECT_ID
+cp .env.example .env
+```
+
+In `.env`, set `DB_PASSWORD` and `JWT_SECRET`. To run without a Firebase project, also set `FIREBASE_PROJECT_ID=demo-chat-services` and `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`, and leave this running in a second terminal:
+
+```bash
+npm run emulator
+```
+
+Create the tables and start the application (Swagger UI: `http://localhost:3000/docs`):
+
+```bash
 npm run migration:run
-npm run start:dev          # Swagger UI: http://localhost:3000/docs
+npm run start:dev
+```
+
+To run the tests, create `.env.test` ([how](docs/06-development-setup.md#environment-variables)), stop the emulator, then:
+
+```bash
 npm run build
 npm run lint
 npm run typecheck
 npm test
-npm run test:int           # needs .env.test
-npm run test:e2e           # needs .env.test
+npm run test:int
+npm run test:e2e
 ```
 
 ## How data is split
@@ -33,7 +55,7 @@ Clients talk only to this API. They do not access Firestore directly.
 
 ## API
 
-Available now:
+All endpoints:
 
 - `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`
 - `POST /chat/create`

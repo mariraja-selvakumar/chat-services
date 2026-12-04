@@ -40,7 +40,7 @@ Left out on purpose: phone, avatar, status, roles, soft delete (no requirement n
 | name | varchar(100) | NULL | Groups only |
 | direct_key | varchar(73) | NULL, UNIQUE | Direct chats only: the two IDs, lowercased, sorted, joined with `:` (self chat: own ID twice). One chat per pair, even under concurrency. PostgreSQL allows many NULLs, so groups are unaffected |
 | created_by | uuid | NOT NULL, FK → users(id) ON DELETE RESTRICT | Records who started it (not who is admin now) |
-| created_at | timestamptz | NOT NULL, default `now()` | Ordering for chats with no messages |
+| created_at | timestamptz | NOT NULL, default `now()` | Returned to clients. The chat list orders a chat without messages by the member's `joined_at` |
 
 Table CHECK: a `direct` chat has `direct_key` and no `name`; a `group` has `name` and no `direct_key`.
 
@@ -102,7 +102,7 @@ No other indexes until a query needs one.
 - Relation properties use `Relation<...>` with a type-only import, which `isolatedModules` requires and which avoids circular-import errors.
 - Register every entity in `src/database/entities.ts`.
 - `repository.insert()` writes generated values back into the object passed to it; do not reuse that object.
-- UUID generation uses PostgreSQL's built-in `gen_random_uuid()`. Configure TypeORM accordingly (its default expects the `uuid-ossp` extension) and check the generated migration in Phase 2.
+- UUID generation uses PostgreSQL's built-in `gen_random_uuid()`. Configure TypeORM accordingly (its default expects the `uuid-ossp` extension).
 
 ## Data integrity
 

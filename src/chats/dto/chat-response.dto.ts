@@ -27,7 +27,7 @@ export class ChatResponseDto {
   })
   participant!: ParticipantDto | null;
 
-  @ApiProperty()
+  @ApiProperty({ type: 'integer' })
   memberCount!: number;
 
   @ApiProperty({ format: 'date-time' })

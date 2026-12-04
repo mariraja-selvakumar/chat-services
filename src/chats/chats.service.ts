@@ -30,7 +30,7 @@ export interface UserChat {
 
 export type ChatMembership = Pick<
   ChatMember,
-  'chatId' | 'userId' | 'role' | 'historyFrom'
+  'chatId' | 'userId' | 'historyFrom'
 >;
 
 type UserChatRow = {
@@ -86,7 +86,7 @@ export class ChatsService {
   ): Promise<ChatMembership | null> {
     return this.dataSource.getRepository(ChatMember).findOne({
       where: { chatId, userId },
-      select: { chatId: true, userId: true, role: true, historyFrom: true },
+      select: { chatId: true, userId: true, historyFrom: true },
     });
   }
 

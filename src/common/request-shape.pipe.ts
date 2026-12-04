@@ -5,13 +5,17 @@ import {
   PipeTransform,
 } from '@nestjs/common';
 
-// No route accepts more than an object holding an array of strings.
+// No route accepts more than an object holding an array of strings, the largest
+// being the 99 other members of a new group.
 const MAX_DEPTH = 5;
+const MAX_PROPERTIES = 20;
+const MAX_ITEMS = 100;
 
 /**
- * Runs before ValidationPipe, which cannot cope with two things: very deep
- * nesting overflows its recursion (a 500), and names such as "toString" get
- * past its unknown-property check.
+ * Runs before ValidationPipe, which cannot cope with some input: very deep
+ * nesting overflows its recursion (a 500), names such as "toString" get past
+ * its unknown-property check, and thousands of properties or items keep the
+ * event loop busy building one error each.
  */
 @Injectable()
 export class RequestShapePipe implements PipeTransform {
@@ -26,7 +30,15 @@ function check(value: unknown, depth: number): void {
   if (depth === MAX_DEPTH) {
     throw new BadRequestException(['request is nested too deeply']);
   }
-  for (const [key, child] of Object.entries(value)) {
+  const entries = Object.entries(value);
+  if (Array.isArray(value)) {
+    if (entries.length > MAX_ITEMS) {
+      throw new BadRequestException(['request has too many items']);
+    }
+  } else if (entries.length > MAX_PROPERTIES) {
+    throw new BadRequestException(['request has too many properties']);
+  }
+  for (const [key, child] of entries) {
     if (key === 'prototype' || key in Object.prototype) {
       throw new BadRequestException([`property ${key} should not exist`]);
     }

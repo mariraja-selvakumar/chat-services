@@ -6,9 +6,11 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
 
+import { ApiBodyErrors } from '../common/api-docs.decorators';
 import type { AuthenticatedUser } from '../common/current-user.decorator';
 import { CurrentUser } from '../common/current-user.decorator';
 import { ChatsService } from './chats.service';
@@ -17,11 +19,13 @@ import { CreateChatDto } from './dto/create-chat.dto';
 
 @ApiTags('chats')
 @ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: 'Token missing or invalid' })
 @Controller('chat')
 export class ChatsController {
   constructor(private readonly chatsService: ChatsService) {}
 
   @Post('create')
+  @ApiBodyErrors()
   @ApiCreatedResponse({ type: ChatResponseDto })
   @ApiOkResponse({
     type: ChatResponseDto,

@@ -22,7 +22,7 @@ src/
 ├── config/                 environment loading and validation
 ├── database/               DatabaseModule, TypeORM options, entity list, CLI data source, migrations/
 ├── firebase/               FirebaseModule: initialises the Admin app, provides Firestore
-├── common/                 current-user and public decorators, ID pipe, string rules, request shape pipe, exception filter
+├── common/                 current-user and public decorators, ID pipe, string rules, request shape pipe, Swagger decorators, exception filter
 ├── auth/                   RefreshToken entity, register, login, refresh, logout, JWT strategy and guard
 ├── users/                  User entity, UsersService
 ├── chats/                  Chat and ChatMember entities, create chat, group members, membership guard
@@ -71,9 +71,9 @@ NestJS runs, in order: middleware → guards → interceptors → pipes → cont
 For `POST /chat/:chatId/message/send`:
 
 1. `JwtAuthGuard` verifies the token and attaches `{ userId }`.
-2. `ChatMemberGuard` checks that `chatId` is a well-formed UUID, then asks `ChatsService` for the user's membership (role and history start) and attaches it to the request.
+2. `ChatMemberGuard` checks that `chatId` is a well-formed UUID, then asks `ChatsService` for the user's membership (including the history start) and attaches it to the request.
 3. `RequestShapePipe` refuses deeply nested input and names that `ValidationPipe` would let through, then `ValidationPipe` validates the body.
-4. The controller calls `MessagesService.send(chatId, userId, dto)`.
+4. The controller calls `MessagesService.send(membership, dto)`.
 5. The service writes through the Firestore store and returns a response object.
 6. Any thrown error is turned into an HTTP response by Nest's exception handling.
 
@@ -82,7 +82,7 @@ For `POST /chat/:chatId/message/send`:
 ## Dependency injection
 
 - Constructor injection only. Providers are singletons (default scope); no request-scoped providers.
-- Entities are registered with `TypeOrmModule.forFeature()` in their owning module and injected with `@InjectRepository()`. Services whose work needs transactions or queries across tables (`ChatsService`, `ChatMembersService`, `RefreshTokensService`) inject the `DataSource` instead.
+- `User` and `RefreshToken` are registered with `TypeOrmModule.forFeature()` for `@InjectRepository()`. Services whose work needs transactions or queries across tables (`ChatsService`, `ChatMembersService`, `RefreshTokensService`) inject the `DataSource` instead; `Chat` and `ChatMember` are only used that way. All entities are listed in `src/database/entities.ts`.
 - `chats` holds `ChatsService` (create, list, membership) and `ChatMembersService` (group members).
 - `FirebaseModule` exposes Firestore behind an injection token (for example `FIRESTORE`) built by a factory that reads validated configuration. Tests override this token.
 - Modules export only what others need.

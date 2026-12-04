@@ -115,20 +115,20 @@ Also: C using their own chat ID with a message ID from the A–B chat gets 404; 
 - Chat list for a user with no chats, and for chats with no messages.
 - Firestore unavailable returns 503 without internal details.
 
-The whole matrix is in `test/e2e/authorization.e2e-spec.ts`. It also reads the routes from the application, so a new route fails the suite until it is listed there. Malformed and hostile requests are in `test/e2e/hardening.e2e-spec.ts`.
+The whole matrix is in `test/e2e/authorization.e2e-spec.ts`. It also reads the routes from the application, so a new route fails the suite until it is listed there. Malformed and hostile requests are in `test/e2e/hardening.e2e-spec.ts`. `test/e2e/openapi.e2e-spec.ts` holds the status codes, authentication and parameter formats that Swagger must show.
 
 ## Coverage goals
 
 Meaningful coverage over a number. Approved floor: 80% lines and branches for services and guards. Every API has at least one success e2e test and one test per documented error.
 
-## Recorded results (Phase 7, 2026-12-04, Manjaro)
+## Recorded results (Phases 7 and 8, 2026-12-04, Manjaro)
 
 | Check | Result |
 | --- | --- |
-| Unit tests | 160 pass |
-| Integration tests | 72 pass |
-| End-to-end tests | 259 pass |
-| Coverage of all source, three levels combined | 97.8% lines, 84.1% branches |
+| Unit tests | 162 pass |
+| Integration tests | 74 pass |
+| End-to-end tests | 288 pass |
+| Coverage of all source, three levels combined | 97.8% lines, 84.3% branches |
 | Services and guards | 100% lines; branches 81.8% to 93.8%, with one exception |
 | `npm audit` | Runtime dependencies: none. Development tools: 29 moderate, no high (D-035) |
 | Log review of the built app | No passwords, tokens, secrets, emails, names or message text |

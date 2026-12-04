@@ -20,8 +20,10 @@ import {
   ApiOkResponse,
   ApiParam,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
+import { ApiBodyErrors } from '../common/api-docs.decorators';
 import type { AuthenticatedUser } from '../common/current-user.decorator';
 import { CurrentUser } from '../common/current-user.decorator';
 import { ParseIdPipe } from '../common/parse-id.pipe';
@@ -32,21 +34,25 @@ import { ChatMemberGuard } from './guards/chat-member.guard';
 
 @ApiTags('chat members')
 @ApiBearerAuth()
-@ApiParam({ name: 'chatId', format: 'uuid' })
-@ApiBadRequestResponse({ description: 'Invalid input, or not a group' })
-@ApiNotFoundResponse({ description: 'Chat, user or member not found' })
+@ApiParam({ name: 'chatId', type: String, format: 'uuid' })
+@ApiUnauthorizedResponse({ description: 'Token missing or invalid' })
 @UseGuards(ChatMemberGuard)
 @Controller('chat/:chatId/members')
 export class ChatMembersController {
   constructor(private readonly membersService: ChatMembersService) {}
 
   @Get()
+  @ApiBadRequestResponse({ description: 'Invalid chatId' })
+  @ApiNotFoundResponse({ description: 'Chat not found' })
   @ApiOkResponse({ type: MemberListDto })
   list(@Param('chatId', ParseIdPipe) chatId: string): Promise<MemberListDto> {
     return this.membersService.list(chatId);
   }
 
   @Post()
+  @ApiBodyErrors()
+  @ApiBadRequestResponse({ description: 'Invalid input, or not a group' })
+  @ApiNotFoundResponse({ description: 'Chat or user not found' })
   @ApiCreatedResponse({ type: MemberResponseDto })
   @ApiForbiddenResponse({ description: 'Caller is not the admin' })
   @ApiConflictResponse({
@@ -61,6 +67,9 @@ export class ChatMembersController {
   }
 
   @Delete(':userId')
+  @ApiParam({ name: 'userId', format: 'uuid' })
+  @ApiBadRequestResponse({ description: 'Invalid ID, or not a group' })
+  @ApiNotFoundResponse({ description: 'Chat or member not found' })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
   @ApiForbiddenResponse({ description: 'Caller may only remove themselves' })

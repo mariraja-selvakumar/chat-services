@@ -6,6 +6,7 @@ import {
   ApiOkResponse,
   ApiParam,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
 import type { AuthenticatedUser } from '../common/current-user.decorator';
@@ -16,6 +17,7 @@ import { UserChatsService } from './user-chats.service';
 
 @ApiTags('chats')
 @ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: 'Token missing or invalid' })
 @Controller('user')
 export class UserChatsController {
   constructor(private readonly userChatsService: UserChatsService) {}

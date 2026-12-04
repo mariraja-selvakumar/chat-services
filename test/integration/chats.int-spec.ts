@@ -1,7 +1,7 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, TypeOrmModule } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { DataSource, QueryRunner } from 'typeorm';
 
 import { ChatMembersService } from '../../src/chats/chat-members.service';
 import { ChatsService } from '../../src/chats/chats.service';
@@ -261,5 +261,88 @@ describe('Chats (integration)', () => {
     await members.remove(chatId, admin, admin);
 
     await expect(adminsOf(chatId)).resolves.toEqual([middle]);
+  });
+
+  describe('changes that wait for the chat lock', () => {
+    /** Holds the chat row, so that a membership change has to wait. */
+    async function whileChatIsLocked<T>(
+      chatId: string,
+      change: () => Promise<T>,
+      meanwhile: (holder: QueryRunner) => Promise<void>,
+    ): Promise<{ result: Promise<T> }> {
+      const holder = dataSource.createQueryRunner();
+      await holder.startTransaction();
+      try {
+        await holder.query('SELECT id FROM chats WHERE id = $1 FOR UPDATE', [
+          chatId,
+        ]);
+        const pending = change();
+        // The caller looks at the outcome; do not report it as unhandled.
+        pending.catch(() => undefined);
+        await untilSomethingWaitsForALock();
+        await meanwhile(holder);
+        await holder.commitTransaction();
+        return { result: pending };
+      } finally {
+        if (holder.isTransactionActive) await holder.rollbackTransaction();
+        await holder.release();
+      }
+    }
+
+    async function untilSomethingWaitsForALock(): Promise<void> {
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const rows = await dataSource.query<unknown[]>(
+          `SELECT 1 FROM pg_stat_activity
+            WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+        );
+        if (rows.length > 0) return;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      throw new Error('Nothing waited for the lock');
+    }
+
+    it('starts a new history after the wait, not before it', async () => {
+      const [admin, member, later] = await createUsers(3);
+      const chatId = await createGroup(admin, [member]);
+      let duringWait = new Date(0);
+
+      const { result } = await whileChatIsLocked(
+        chatId,
+        () => members.add(chatId, admin, later),
+        async (holder) => {
+          const rows = (await holder.query(
+            'SELECT clock_timestamp() AS now',
+          )) as {
+            now: Date;
+          }[];
+          duringWait = rows[0].now;
+          // So that the two times differ by more than a millisecond.
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        },
+      );
+
+      // A message sent during the wait must stay hidden from the new member.
+      const { joinedAt } = await result;
+      expect(Date.parse(joinedAt)).toBeGreaterThan(duringWait.getTime());
+    });
+
+    it('checks the caller again after the wait', async () => {
+      const [admin, member, later] = await createUsers(3);
+      const chatId = await createGroup(admin, [member]);
+
+      const { result } = await whileChatIsLocked(
+        chatId,
+        () => members.add(chatId, admin, later),
+        async (holder) => {
+          await holder.query(
+            'DELETE FROM chat_members WHERE chat_id = $1 AND user_id = $2',
+            [chatId, admin],
+          );
+        },
+      );
+
+      await expect(result).rejects.toBeInstanceOf(NotFoundException);
+      await expect(membersOf(chatId)).resolves.toHaveLength(1);
+    });
   });
 });

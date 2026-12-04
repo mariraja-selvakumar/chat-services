@@ -41,6 +41,8 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 | D-033 | Time limit for Firestore calls | Approved | Phase 5 |
 | D-034 | Marking read without a transaction | Approved | Phase 6 |
 | D-035 | tar 8 for the development tools | Approved | Phase 7 |
+| D-036 | Unknown query parameters | Approved | Phase 8 |
+| D-037 | Limits on the number of properties and items | Approved | Phase 8 |
 
 ## Approved (stated in the project brief)
 
@@ -210,6 +212,7 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 - **Reasoning:** Framework defaults and the confirmed paths.
 - **Alternatives considered:** `/api/v1` prefix; response envelope.
 - **Status:** Approved
+- **Superseded by:** D-036, for which unknown query properties are rejected
 
 ### D-021: Migration approach
 - **Date:** 2026-12-04
@@ -332,11 +335,27 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 - **Alternatives considered:** Keep 7.x and record the finding as an exception.
 - **Status:** Approved
 
+### D-036: Unknown query parameters
+- **Date:** 2026-12-04
+- **Context:** D-020 says unknown properties are rejected, but only the message list reads the query string, so other routes ignore it.
+- **Decision:** Unknown properties are rejected in request bodies and in the message list query. Other routes ignore query strings, and routes that read no body ignore one.
+- **Reasoning:** No client behaviour changes, and harmless extras such as cache-busting parameters keep working.
+- **Alternatives considered:** Reject unexpected query parameters on every route.
+- **Status:** Approved
+
+### D-037: Limits on the number of properties and items
+- **Date:** 2026-12-04
+- **Context:** One 99 kB request with about 11,000 made-up properties kept the server busy for about 100 ms and produced a 367 kB list of errors, also on a public endpoint without a rate limit.
+- **Decision:** Before validation, refuse any object with more than 20 properties and any list with more than 100 items.
+- **Reasoning:** No valid request comes near either limit; the largest is a group with 99 other members.
+- **Alternatives considered:** Leave it to a proxy at deployment.
+- **Status:** Approved
+
 ## Open questions
 
 | # | Question | Blocks |
 | --- | --- | --- |
-| Q1 | What are the Firebase project ID, database ID and region, and is the database in Native mode? The owner will provide these at Phase 5 | Phase 5 |
+| Q1 | What are the Firebase project ID, database ID and region, and is the database in Native mode? The owner has deferred this until after development | First use of the real project; the open Phase 5 items |
 
 ## Answered questions (2026-12-04)
 

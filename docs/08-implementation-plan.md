@@ -81,7 +81,7 @@ From Phase 1 on, every phase's completion also requires `npm run build`, `npm ru
 
 - **Objective:** code and documents agree and the project is handover-ready.
 - **Scope:** code review, removal of dead code, README and setup instructions tested from scratch, Swagger accuracy, decisions log closed out.
-- **Dependencies:** Phase 7.
+- **Dependencies:** Phase 7; D-036, D-037.
 - **Deliverables:** reviewed codebase, updated documentation.
 - **Completion criteria:** a new developer can set up and run the project from the docs alone; no document contradicts the code.
 - **Testing:** full regression run; follow the setup guide on a clean environment.

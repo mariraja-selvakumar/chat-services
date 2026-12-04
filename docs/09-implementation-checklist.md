@@ -127,11 +127,20 @@ Tick a box only when the item is done **and verified**. Phase details are in the
 
 ## Phase 8: Final code review and documentation
 
-- [ ] Full code review
-- [ ] Remove dead code and unused dependencies
-- [ ] Check Swagger against the API specification
-- [ ] Follow the setup guide from scratch
-- [ ] Update README and all documents
-- [ ] Close out the decisions log and open questions
-- [ ] Final build, lint and test run
-- [ ] Get approval and commit
+- [x] Full code review
+- [x] Remove dead code and unused dependencies
+- [x] Check Swagger against the API specification
+- [x] Follow the setup guide from scratch
+- [x] Update README and all documents
+- [x] Close out the decisions log and open questions (Q1 stays open: deferred by the owner)
+- [x] Final build, lint and test run
+- [x] Get approval and commit
+
+## Remaining before release
+
+Nothing here can be done from the development machine alone. The matching items above stay unticked until each is done.
+
+1. **Firebase:** receive the project details (Q1), set up credentials, check against the real project, and apply the deny-all rules (D-024, needs approval). Also check what only the real service can show: many members reading one message, and behaviour during an outage.
+2. **Windows:** run [Verifying on Windows](06-development-setup.md#verifying-on-windows).
+3. **Local setup:** `fnm`, PostgreSQL and the databases on the owner's machine (Phases 1 and 2).
+4. **Deployment** (out of scope so far): HTTPS, trusted proxy settings, production secrets and database roles ([security guidelines](11-security-guidelines.md)).

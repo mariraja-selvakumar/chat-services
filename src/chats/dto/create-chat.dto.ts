@@ -57,6 +57,7 @@ export class CreateChatDto {
 
   @ApiPropertyOptional({
     description: 'Groups only',
+    minLength: 1,
     maxLength: MAX_GROUP_NAME_LENGTH,
   })
   @Trimmed()
@@ -68,6 +69,10 @@ export class CreateChatDto {
 
   @ApiPropertyOptional({
     type: [String],
+    format: 'uuid',
+    minItems: 1,
+    maxItems: MAX_GROUP_MEMBERS - 1,
+    uniqueItems: true,
     description: 'Groups only: the other members, not including yourself',
   })
   @LowercasedIds()

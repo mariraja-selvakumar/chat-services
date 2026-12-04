@@ -1,18 +1,18 @@
 # 05. API Specification
 
-**Confirmed:** the six endpoint methods and paths (sections 1 to 6), JWT authentication, and identifying the other participant by `participantId` (D-026).
+**Confirmed:** the six endpoint methods and paths (sections 1 to 6) and JWT authentication. Identifying the other participant by `participantId` is Approved (D-026).
 
-**Approved:** all other request body details, validation limits, response shapes, status codes, error cases, the `before` query parameter and the four authentication endpoints. See D-011 to D-014, D-016 to D-020, D-027 to D-031, D-033 and D-034. Group member and authentication endpoints are additional to the six.
+**Approved:** all other request body details, validation limits, response shapes, status codes, error cases, the `before` query parameter and the four authentication endpoints. See D-011 to D-014, D-016 to D-020, D-027 to D-031, D-033, D-034, D-036 and D-037. Group member and authentication endpoints are additional to the six.
 
 ## Conventions (D-020)
 
-- JSON requests and responses, camelCase keys. No path prefix or version segment, so paths match the confirmed list exactly.
+- JSON requests and responses, camelCase keys. Form-encoded bodies are also parsed, but are not part of this specification. No path prefix or version segment, so paths match the confirmed list exactly.
 - `Authorization: Bearer <accessToken>` on every endpoint except register, login, refresh and logout.
 - User and chat IDs are UUIDs, accepted in either letter case and returned in lowercase. Message IDs are 20-character Firestore auto IDs (`^[A-Za-z0-9]{20}$`).
 - Times are ISO 8601 UTC strings.
 - Successful responses return the resource directly, without an envelope.
-- Unknown body or query properties are rejected with 400, including names such as `__proto__`, `constructor` and `toString`.
-- A body or query nested more than five levels deep is rejected with 400.
+- Unknown properties are rejected with 400 in request bodies and in the message list query, including names such as `__proto__`, `constructor` and `toString`. Other routes ignore query strings, and routes that read no body ignore one (D-036).
+- A body (or the message list query) nested more than five levels deep, with an object of more than 20 properties, or with a list of more than 100 items is rejected with 400 (D-037).
 
 ## Errors
 
@@ -21,6 +21,8 @@ NestJS default shape:
 ```json
 { "statusCode": 400, "message": ["content should not be empty"], "error": "Bad Request" }
 ```
+
+`message` is a string or a list of strings. Some responses have no `error` field: 401 for a missing or invalid access token, 413, 415 and 429.
 
 Common to all protected endpoints, not repeated below:
 
@@ -31,7 +33,7 @@ Common to all protected endpoints, not repeated below:
 | 413 | Body larger than 100 kB (also on public endpoints) |
 | 415 | Unsupported character set or content encoding |
 | 500 | Unexpected error (generic message) |
-| 503 | A data store is temporarily unavailable (`Service temporarily unavailable`); for Firestore, after at most 10 seconds (D-033) |
+| 503 | A data store is temporarily unavailable (`Service temporarily unavailable`); a Firestore operation is given up after 10 seconds (D-033) |
 
 For `/chat/:chatId/...`: a chat that does not exist and a chat the caller is not a member of **both** return `404 Chat not found`, so membership is not revealed (D-014).
 
@@ -312,7 +314,7 @@ All three require authentication and membership of the chat (otherwise 404). Mem
 
 These are **not** among the six required APIs. All four are public (no access token).
 
-Register, login and refresh are rate limited per client IP address and per endpoint (D-031); every request counts, including invalid ones. Over the limit the response is `429` with `{ "statusCode": 429, "message": "Too many requests" }`. Text fields may not contain NUL characters or unpaired surrogates, and lengths are counted in Unicode code points. This also applies to group names and message content.
+Register, login and refresh are rate limited per client IP address and per endpoint (D-031). Every request that reaches the route counts, including ones that fail validation; a body the parser refuses (not JSON, too large, unsupported encoding) does not. Over the limit the response is `429` with `{ "statusCode": 429, "message": "Too many requests" }`. Email, display name, group name and message content may not contain NUL characters or unpaired surrogates, and their lengths are counted in Unicode code points. Password and refresh token lengths are counted by the validation library, which does not count emoji variation selectors.
 
 ### Register
 
@@ -355,7 +357,7 @@ Errors: 400 invalid input; 401 with one generic message for unknown email or wro
 
 Body: `{ "refreshToken": "<opaque string>" }` (required, at most 200 characters).
 
-`200 OK`: the same shape as login, with a new access token **and a new refresh token**. The old refresh token stops working, and the new one lasts 7 days from now.
+`200 OK`: the same shape as login, with a new access token **and a new refresh token**. The old refresh token stops working, and the new one lasts 7 days from now (the default of `REFRESH_TOKEN_EXPIRES_IN`).
 
 Errors: 400 invalid input; 429 more than 20 requests a minute (D-031); 401 with one generic message if the token is unknown, expired, revoked or already used. Presenting an already used token also revokes the whole session, so clients must not send two refreshes with the same token (including a blind retry after a lost response).
 
@@ -365,6 +367,6 @@ Errors: 400 invalid input; 429 more than 20 requests a minute (D-031); 401 with 
 
 Body: `{ "refreshToken": "<opaque string>" }`.
 
-`204 No Content`. Revokes that session only. Also 204 for an unknown or already revoked token. An access token already issued stays valid until it expires (at most 15 minutes).
+`204 No Content`. Revokes that session only. Also 204 for an unknown or already revoked token. An access token already issued stays valid until it expires (15 minutes by default, `JWT_EXPIRES_IN`).
 
 Errors: 400 invalid input.

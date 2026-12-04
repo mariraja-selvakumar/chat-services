@@ -52,12 +52,16 @@ export class MessagesService {
     membership: ChatMembership,
     query: ListMessagesQueryDto,
   ): Promise<MessageListDto> {
-    const page = await this.store.list(membership.chatId, {
-      limit: query.limit,
-      before: query.before,
-      // Members added later do not see what came before (D-029).
-      visibleFrom: membership.historyFrom,
-    });
+    // Read together, so that the time limit (D-033) covers the request once.
+    const [page, lastSeen] = await Promise.all([
+      this.store.list(membership.chatId, {
+        limit: query.limit,
+        before: query.before,
+        // Members added later do not see what came before (D-029).
+        visibleFrom: membership.historyFrom,
+      }),
+      this.lastSeenService.ofMembers(membership.chatId),
+    ]);
     if (!page) {
       throw new BadRequestException('before is not a message of this chat');
     }
@@ -66,7 +70,7 @@ export class MessagesService {
     return {
       items: page.messages.map(toResponse),
       nextCursor: page.nextCursor,
-      lastSeen: await this.lastSeenService.ofMembers(membership.chatId),
+      lastSeen,
     };
   }
 

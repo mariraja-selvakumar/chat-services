@@ -23,7 +23,6 @@ describe('MessagesService', () => {
   const membership = {
     chatId: 'chat',
     userId: 'me',
-    role: 'member' as const,
     historyFrom,
   };
   const stored = {

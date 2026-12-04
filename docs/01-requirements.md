@@ -90,7 +90,7 @@ Status labels are defined in the [overview](00-project-overview.md#status-labels
 | --- | --- | --- |
 | NFR-1 | TypeScript strict mode | Confirmed |
 | NFR-2 | PostgreSQL is the source of truth for membership and authorization | Confirmed |
-| NFR-3 | All input is validated; unknown properties are rejected | Approved (D-020) |
+| NFR-3 | All input is validated; unknown properties are rejected in bodies and in the message list query | Approved (D-020, D-036) |
 | NFR-4 | No secrets in source control, responses or logs | Confirmed |
 | NFR-5 | Development works the same on Manjaro Linux and Windows | Confirmed |
 | NFR-6 | The API is documented with Swagger | Confirmed |

@@ -2,7 +2,7 @@
 
 Main instruction file for all work in `chat-services`, a chat backend for direct and group chats (NestJS, TypeScript, PostgreSQL, Firestore).
 
-**Current state:** Phases 1 to 6 built (all six APIs); Phase 7 testing done on Manjaro, the Windows run still open. Firestore verified against the emulator only. Update this line when a phase is completed and approved.
+**Current state:** All phases developed and reviewed on Manjaro (all six APIs). Still open: the Windows run and the real Firebase project (verified against the emulator only). Update this line when a phase is completed and approved.
 
 ## Read first
 

@@ -20,7 +20,6 @@ describe('LastSeenService', () => {
       service.touch({
         chatId: 'chat',
         userId: 'me',
-        role: 'member',
         historyFrom: null,
       }),
     ).resolves.toEqual({

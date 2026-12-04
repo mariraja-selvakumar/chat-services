@@ -10,6 +10,7 @@ import {
 
 export class ListMessagesQueryDto {
   @ApiPropertyOptional({
+    type: 'integer',
     minimum: 1,
     maximum: MAX_PAGE_SIZE,
     default: DEFAULT_PAGE_SIZE,
@@ -22,6 +23,7 @@ export class ListMessagesQueryDto {
 
   @ApiPropertyOptional({
     description: 'A message ID; returns the messages older than it',
+    pattern: MESSAGE_ID_PATTERN.source,
   })
   @IsOptional()
   @Matches(MESSAGE_ID_PATTERN, { message: 'before must be a message ID' })
