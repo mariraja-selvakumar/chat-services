@@ -20,9 +20,13 @@ export class ChatListItemDto extends ChatResponseDto {
   @ApiProperty({ type: LastMessageDto, nullable: true })
   lastMessage!: LastMessageDto | null;
 
-  // Last seen is not recorded yet.
-  @ApiProperty({ type: String, format: 'date-time', nullable: true })
-  participantLastSeenAt!: null;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Direct chats only',
+  })
+  participantLastSeenAt!: string | null;
 }
 
 export class ChatListDto {

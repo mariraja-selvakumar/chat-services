@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   DocumentSnapshot,
+  FieldPath,
   FieldValue,
   Firestore,
   Timestamp,
@@ -8,6 +9,7 @@ import {
 
 import { FIRESTORE } from '../firebase/firebase.tokens';
 import { withDeadline } from '../firebase/with-deadline';
+import { text, time } from './firestore-values';
 import { PREVIEW_LENGTH } from './message.limits';
 
 export interface Message {
@@ -40,17 +42,19 @@ export interface MessagePage {
   nextCursor: string | null;
 }
 
-function text(value: unknown): string {
-  if (typeof value !== 'string') throw new Error('Unexpected document shape');
-  return value;
+export interface ReadRequest {
+  chatId: string;
+  messageId: string;
+  readerId: string;
+  /** Only messages from this time on exist for the reader. */
+  visibleFrom: Date | null;
 }
 
-function time(value: unknown): Date {
-  if (!(value instanceof Timestamp)) {
-    throw new Error('Unexpected document shape');
-  }
-  return value.toDate();
-}
+export type ReadOutcome =
+  | { status: 'read'; readAt: Date }
+  | { status: 'not-found' }
+  /** A sender cannot mark their own message. */
+  | { status: 'own-message' };
 
 function toMessage(snapshot: DocumentSnapshot): Message {
   const data = snapshot.data() ?? {};
@@ -89,6 +93,11 @@ export class MessageStore {
   /** The latest message of each chat that has one, in a single batch read. */
   lastMessages(chatIds: string[]): Promise<Map<string, LastMessage>> {
     return withDeadline(this.readLastMessages(chatIds));
+  }
+
+  /** Records the first time the reader read a message; later calls keep it. */
+  markRead(request: ReadRequest): Promise<ReadOutcome> {
+    return withDeadline(this.recordRead(request));
   }
 
   private async write(
@@ -178,6 +187,39 @@ export class MessageStore {
       });
     }
     return result;
+  }
+
+  // No transaction (D-034): members marking one message at once would contend
+  // for it until requests time out. Each reader writes only their own entry,
+  // so readers cannot overwrite one another, and the fields checked first
+  // never change.
+  private async recordRead({
+    chatId,
+    messageId,
+    readerId,
+    visibleFrom,
+  }: ReadRequest): Promise<ReadOutcome> {
+    const document = this.chat(chatId).collection('messages').doc(messageId);
+
+    const snapshot = await document.get();
+    if (!snapshot.exists) return { status: 'not-found' };
+
+    const message = toMessage(snapshot);
+    if (visibleFrom && message.createdAt < visibleFrom) {
+      return { status: 'not-found' };
+    }
+    if (message.senderId === readerId) return { status: 'own-message' };
+
+    const existing = message.readBy[readerId];
+    if (existing) return { status: 'read', readAt: existing };
+
+    await document.update(
+      new FieldPath('readBy', readerId),
+      FieldValue.serverTimestamp(),
+    );
+    // The server set the time, so read it back.
+    const { readBy } = toMessage(await document.get());
+    return { status: 'read', readAt: readBy[readerId] };
   }
 
   private chat(chatId: string) {

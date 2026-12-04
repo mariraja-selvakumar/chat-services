@@ -63,10 +63,10 @@ From Phase 1 on, every phase's completion also requires `npm run build`, `npm ru
 
 - **Objective:** complete the six APIs.
 - **Scope:** APIs 4 and 5; `readBy` and `lastSeen` in message list; `participantLastSeenAt` in chat list; hidden messages cannot be marked read; only current members in `lastSeen`.
-- **Dependencies:** Phase 5; D-016, D-017, D-029.
+- **Dependencies:** Phase 5; D-016, D-017, D-029, D-034.
 - **Deliverables:** APIs 4 and 5 and the completed read responses.
 - **Completion criteria:** idempotent read receipts; sender cannot self-mark; last seen set only for the caller.
-- **Testing:** emulator integration tests for the read transaction and overwrite behaviour; e2e authorization tests.
+- **Testing:** emulator integration tests for read receipts (including a full group at once) and overwrite behaviour; e2e authorization tests.
 
 ## Phase 7: Testing and quality assurance
 

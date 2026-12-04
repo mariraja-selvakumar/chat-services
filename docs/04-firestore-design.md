@@ -2,7 +2,7 @@
 
 **Confirmed:** Firestore stores messages, read receipts and last-seen information. PostgreSQL remains the source of truth for membership and authorization. The Firebase project and Firestore database already exist and are not recreated.
 
-**The structure below is Approved** (D-015 to D-019, D-029).
+**The structure below is Approved** (D-015 to D-019, D-029, D-034).
 
 ## Responsibility boundary
 
@@ -56,9 +56,11 @@ Stored as `readBy.<userId>` on the message document.
 - Groups are capped at 100 members, so the map has at most 99 entries.
 - A self chat never has entries, because the sender cannot mark their own message.
 - Entries of former members remain as history.
-- Many members marking the same new message at once contend for one document; transactions retry, but this is the first thing to revisit if large groups see errors.
+- Many members marking the same new message at once all write one document. The real service limits sustained writes to a single document, so this is the first thing to revisit if large groups see errors.
 - Listing messages returns read state with no extra reads.
-- Marking read runs in a transaction: load the message (404 if absent), reject if the caller is the sender, keep an existing value, otherwise set the server timestamp.
+- Marking read (**no transaction**, D-034): load the message (404 if absent or hidden), reject if the caller is the sender, keep an existing value, otherwise set only `readBy.<userId>` to the server timestamp and read it back.
+- Readers cannot overwrite one another. If one user's calls overlap, the later time may replace the earlier.
+- The transaction first designed was measured on the emulator and dropped: simultaneous readers contended until requests timed out.
 - Build the field path with `new FieldPath('readBy', userId)`, not string concatenation.
 
 Alternative considered: `messages/{messageId}/readReceipts/{userId}`. It suits much larger groups but costs extra reads per listed message.

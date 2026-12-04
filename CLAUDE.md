@@ -2,7 +2,7 @@
 
 Main instruction file for all work in `chat-services`, a chat backend for direct and group chats (NestJS, TypeScript, PostgreSQL, Firestore).
 
-**Current state:** Phase 5 (messaging), verified against the Firestore emulator only. No read receipts or last seen yet. Update this line when a phase is completed and approved.
+**Current state:** Phase 6 (all six APIs, including read receipts and last seen), verified against the Firestore emulator only. Update this line when a phase is completed and approved.
 
 ## Read first
 

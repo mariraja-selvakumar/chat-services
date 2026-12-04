@@ -90,6 +90,16 @@ export class ChatsService {
     });
   }
 
+  /** Who is in the chat now. */
+  async memberIds(chatId: string): Promise<string[]> {
+    const members = await this.dataSource.getRepository(ChatMember).find({
+      where: { chatId },
+      select: { chatId: true, userId: true },
+      order: { userId: 'ASC' },
+    });
+    return members.map((member) => member.userId);
+  }
+
   listForUser(userId: string): Promise<UserChat[]> {
     return this.queryUserChats(userId, null);
   }

@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 
 import { ChatsService } from '../chats/chats.service';
+import { LastSeenService } from '../messaging/last-seen.service';
 import { MessagesService } from '../messaging/messages.service';
 import { ChatListDto } from './dto/chat-list.dto';
 
@@ -10,6 +11,7 @@ export class UserChatsService {
   constructor(
     private readonly chatsService: ChatsService,
     private readonly messagesService: MessagesService,
+    private readonly lastSeenService: LastSeenService,
   ) {}
 
   async list(callerId: string, userId: string): Promise<ChatListDto> {
@@ -18,9 +20,18 @@ export class UserChatsService {
     }
 
     const chats = await this.chatsService.listForUser(userId);
-    const lastMessages = await this.messagesService.lastMessages(
-      chats.map(({ chat }) => chat.id),
-    );
+    // Two batch reads, however many chats there are.
+    const [lastMessages, lastSeen] = await Promise.all([
+      this.messagesService.lastMessages(chats.map(({ chat }) => chat.id)),
+      this.lastSeenService.byChat(
+        // Only direct and self chats have a participant.
+        chats.flatMap(({ chat }) =>
+          chat.participant
+            ? [{ chatId: chat.id, userId: chat.participant.id }]
+            : [],
+        ),
+      ),
+    ]);
 
     const entries = chats.map(({ chat, joinedAt, historyFrom }) => {
       const latest = lastMessages.get(chat.id);
@@ -48,7 +59,7 @@ export class UserChatsService {
             preview: visible.preview,
             createdAt: visible.createdAt.toISOString(),
           },
-          participantLastSeenAt: null,
+          participantLastSeenAt: lastSeen.get(chat.id)?.toISOString() ?? null,
         }),
       ),
     };

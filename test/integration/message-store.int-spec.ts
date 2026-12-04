@@ -188,4 +188,111 @@ describe('MessageStore (integration)', () => {
     expect(first.sort()).toEqual(sent.map((message) => message.id).sort());
     await expect(read().then((ids) => ids.sort())).resolves.toEqual(first);
   });
+
+  describe('markRead', () => {
+    const mark = (
+      messageId: string,
+      readerId: string,
+      visibleFrom: Date | null = null,
+      chat = chatId,
+    ) => store.markRead({ chatId: chat, messageId, readerId, visibleFrom });
+
+    const stored = async (messageId: string) => {
+      const result = await store.list(chatId, {
+        limit: 100,
+        visibleFrom: null,
+      });
+      return result!.messages.find((message) => message.id === messageId)!;
+    };
+
+    it('keeps the first time, however often it is called', async () => {
+      const [message] = await send(1);
+      const reader = randomUUID();
+
+      const first = await mark(message.id, reader);
+      const again = await mark(message.id, reader);
+
+      expect(first).toEqual({ status: 'read', readAt: expect.any(Date) });
+      expect(again).toEqual(first);
+      const { readBy } = await stored(message.id);
+      expect(Object.keys(readBy)).toEqual([reader]);
+    });
+
+    // D-034: simultaneous calls may report times a few milliseconds apart.
+    it('leaves one entry after simultaneous calls by one reader', async () => {
+      const [message] = await send(1);
+      const reader = randomUUID();
+
+      const outcomes = await Promise.all(
+        Array.from({ length: 5 }, () => mark(message.id, reader)),
+      );
+
+      expect(outcomes.every((outcome) => outcome.status === 'read')).toBe(true);
+      const { readBy } = await stored(message.id);
+      expect(Object.keys(readBy)).toEqual([reader]);
+      await expect(mark(message.id, reader)).resolves.toEqual({
+        status: 'read',
+        readAt: readBy[reader],
+      });
+    });
+
+    it('keeps every reader when a full group marks at once', async () => {
+      const [message] = await send(1);
+      const readers = Array.from({ length: 99 }, () => randomUUID());
+
+      const outcomes = await Promise.all(
+        readers.map((reader) => mark(message.id, reader)),
+      );
+
+      expect(outcomes.every((outcome) => outcome.status === 'read')).toBe(true);
+      const { readBy } = await stored(message.id);
+      expect(Object.keys(readBy).sort()).toEqual(readers.sort());
+    });
+
+    it('leaves the rest of the message alone', async () => {
+      const [message] = await send(1);
+
+      await mark(message.id, randomUUID());
+
+      await expect(stored(message.id)).resolves.toMatchObject({
+        content: message.content,
+        senderId: sender,
+        createdAt: message.createdAt,
+      });
+    });
+
+    it('refuses the sender and writes nothing', async () => {
+      const [message] = await send(1);
+
+      await expect(mark(message.id, sender)).resolves.toEqual({
+        status: 'own-message',
+      });
+      await expect(stored(message.id)).resolves.toMatchObject({ readBy: {} });
+    });
+
+    it('does not find a message that is absent or elsewhere', async () => {
+      const [elsewhere] = await send(1, randomUUID());
+      const missing = { status: 'not-found' };
+
+      await expect(mark(elsewhere.id, randomUUID())).resolves.toEqual(missing);
+      await expect(mark('a'.repeat(20), randomUUID())).resolves.toEqual(
+        missing,
+      );
+    });
+
+    it('does not find a hidden message, even for its sender', async () => {
+      const [early, later] = await send(2);
+      const from = later.createdAt;
+      const missing = { status: 'not-found' };
+
+      await expect(mark(early.id, randomUUID(), from)).resolves.toEqual(
+        missing,
+      );
+      await expect(mark(early.id, sender, from)).resolves.toEqual(missing);
+      await expect(mark(later.id, randomUUID(), from)).resolves.toMatchObject({
+        status: 'read',
+      });
+      await expect(stored(early.id)).resolves.toMatchObject({ readBy: {} });
+    });
+  });
 });

@@ -103,15 +103,15 @@ Tick a box only when the item is done **and verified**. Phase details are in the
 
 ## Phase 6: Read receipts and last seen
 
-- [ ] `POST /chat/:chatId/message/:messageId/read` with transaction
-- [ ] Refuse read receipts on messages hidden from the caller
-- [ ] Return only current members in `lastSeen`
-- [ ] Message ID format validation
-- [ ] `POST /chat/:chatId/lastseen`
-- [ ] Return `lastSeen` in the message list
-- [ ] Return `participantLastSeenAt` in the chat list
-- [ ] Unit, integration and e2e tests
-- [ ] Build, lint, tests pass
+- [x] `POST /chat/:chatId/message/:messageId/read` (no transaction, D-034)
+- [x] Refuse read receipts on messages hidden from the caller
+- [x] Return only current members in `lastSeen`
+- [x] Message ID format validation
+- [x] `POST /chat/:chatId/lastseen`
+- [x] Return `lastSeen` in the message list
+- [x] Return `participantLastSeenAt` in the chat list
+- [x] Unit, integration and e2e tests
+- [x] Build, lint, tests pass
 - [ ] Update docs, get approval, commit
 
 ## Phase 7: Testing and quality assurance

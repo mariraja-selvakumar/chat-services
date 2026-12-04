@@ -1,20 +1,24 @@
 import { ForbiddenException } from '@nestjs/common';
 
 import type { ChatsService } from '../chats/chats.service';
+import type { LastSeenService } from '../messaging/last-seen.service';
 import type { MessagesService } from '../messaging/messages.service';
 import { UserChatsService } from './user-chats.service';
 
 describe('UserChatsService', () => {
   const listForUser = jest.fn();
   const lastMessages = jest.fn();
+  const byChat = jest.fn();
   const service = new UserChatsService(
     { listForUser } as unknown as ChatsService,
     { lastMessages } as unknown as MessagesService,
+    { byChat } as unknown as LastSeenService,
   );
 
   beforeEach(() => {
     jest.resetAllMocks();
     lastMessages.mockResolvedValue(new Map());
+    byChat.mockResolvedValue(new Map());
   });
 
   const entry = (id: string, joined: string, historyFrom?: string) => ({
@@ -99,4 +103,38 @@ describe('UserChatsService', () => {
       expect(a?.lastMessage !== null).toBe(visible);
     },
   );
+
+  it("shows the participant's last seen, in one batch read", async () => {
+    const direct = (id: string, participantId: string | null) => ({
+      chat: {
+        id,
+        participant: participantId && { id: participantId },
+      },
+      joinedAt: new Date('2026-01-01'),
+      historyFrom: null,
+    });
+    listForUser.mockResolvedValue([
+      direct('seen', 'x'),
+      direct('unseen', 'y'),
+      direct('group', null),
+    ]);
+    byChat.mockResolvedValue(new Map([['seen', new Date('2026-05-05')]]));
+
+    const { items } = await service.list('me', 'me');
+
+    expect(byChat).toHaveBeenCalledTimes(1);
+    expect(byChat).toHaveBeenCalledWith([
+      { chatId: 'seen', userId: 'x' },
+      { chatId: 'unseen', userId: 'y' },
+    ]);
+    expect(
+      Object.fromEntries(
+        items.map((item) => [item.id, item.participantLastSeenAt]),
+      ),
+    ).toEqual({
+      seen: '2026-05-05T00:00:00.000Z',
+      unseen: null,
+      group: null,
+    });
+  });
 });

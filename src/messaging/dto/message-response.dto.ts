@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import { LastSeenDto } from './last-seen.dto';
+
 export class MessageResponseDto {
   @ApiProperty()
   id!: string;
@@ -22,14 +24,6 @@ export class MessageResponseDto {
     description: 'User ID to the time they read the message',
   })
   readBy!: Record<string, string>;
-}
-
-export class LastSeenDto {
-  @ApiProperty({ format: 'uuid' })
-  userId!: string;
-
-  @ApiProperty({ format: 'date-time' })
-  lastSeenAt!: string;
 }
 
 export class MessageListDto {

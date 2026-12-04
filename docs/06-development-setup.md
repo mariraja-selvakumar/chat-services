@@ -2,7 +2,7 @@
 
 Covers Manjaro Linux and Windows 10/11. Only installation differs between them; configuration, environment variables and npm commands are identical.
 
-> **Status after Phase 5:** the application needs a PostgreSQL database, a `JWT_SECRET` and a `FIREBASE_PROJECT_ID` to start. Messages need either Firebase credentials or the local emulator. The tests need Java 21+. Versions follow D-007 and D-008 (**Approved**).
+> **Status after Phase 6:** the application needs a PostgreSQL database, a `JWT_SECRET` and a `FIREBASE_PROJECT_ID` to start. Messages need either Firebase credentials or the local emulator. The tests need Java 21+. Versions follow D-007 and D-008 (**Approved**).
 >
 > **Verified** on Manjaro with Node 26.13.1: `npm ci`, build, lint, tests, migrations and startup, against a temporary PostgreSQL 18.7 container with the role and databases below and the Firestore emulator on a temporary Java 21 runtime. The **local PostgreSQL and Java installation steps, the `fnm` steps, the credential options and the real Firebase project have not been tried**. **Windows is not yet verified** (planned by Phase 7).
 

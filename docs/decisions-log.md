@@ -39,6 +39,7 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 | D-031 | Rate limit endpoints and values | Approved | Phase 3 |
 | D-032 | firebase-tools on Node 26 | Approved | Phase 5 |
 | D-033 | Time limit for Firestore calls | Approved | Phase 5 |
+| D-034 | Marking read without a transaction | Approved | Phase 6 |
 
 ## Approved (stated in the project brief)
 
@@ -175,7 +176,7 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 - **Reasoning:** At most one reader in 1:1, and no extra reads when listing.
 - **Alternatives considered:** Receipt subcollection; a "read up to" pointer per user.
 - **Status:** Approved
-- **Superseded by:** D-028, for the assumption of a single reader; the behaviour is unchanged
+- **Superseded by:** D-028, for the assumption of a single reader; the behaviour is unchanged. D-034 for overlapping calls by one reader
 
 ### D-017: Last seen
 - **Date:** 2026-12-04
@@ -312,6 +313,14 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 - **Decision:** The application stops waiting after 10 seconds and answers 503, for reads and sends alike.
 - **Reasoning:** A request should fail in a predictable time. The accepted cost: the work is not cancelled, so a send that returned 503 may still be saved later, and retrying it may create a duplicate.
 - **Alternatives considered:** Limit reads only; no limit.
+- **Status:** Approved
+
+### D-034: Marking read without a transaction
+- **Date:** 2026-12-04
+- **Context:** The design marked a message read inside a transaction. On the emulator, 2 simultaneous readers took 3.5 seconds, and with 20 or more some requests hit the 10-second limit.
+- **Decision:** No transaction. Check the message, then write only the reader's own `readBy` entry; an existing entry is kept.
+- **Reasoning:** Readers cannot overwrite one another, and the fields checked first never change. On the emulator, 99 simultaneous readers took under 0.3 seconds with none lost. The accepted exception to "first read time kept": if one user's calls overlap, the later time may replace the earlier by the time between them.
+- **Alternatives considered:** Keep the transaction; one receipt document per reader.
 - **Status:** Approved
 
 ## Open questions

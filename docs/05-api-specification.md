@@ -2,7 +2,7 @@
 
 **Confirmed:** the six endpoint methods and paths (sections 1 to 6), JWT authentication, and identifying the other participant by `participantId` (D-026).
 
-**Approved:** all other request body details, validation limits, response shapes, status codes, error cases, the `before` query parameter and the four authentication endpoints. See D-011 to D-014, D-016 to D-020, D-027 to D-031 and D-033. Group member and authentication endpoints are additional to the six.
+**Approved:** all other request body details, validation limits, response shapes, status codes, error cases, the `before` query parameter and the four authentication endpoints. See D-011 to D-014, D-016 to D-020, D-027 to D-031, D-033 and D-034. Group member and authentication endpoints are additional to the six.
 
 ## Conventions (D-020)
 
@@ -181,10 +181,10 @@ Members added later receive only messages from their history start (D-029). `las
 | Purpose | Record that the caller has read a message |
 | Authentication | Required |
 | Authorization | Caller is a member, the message is visible to them, and they are not the sender |
-| Path | `chatId` (UUID), `messageId` (message ID) |
-| Body | None |
+| Path | `chatId` (UUID), `messageId` (message ID: 20 letters or digits) |
+| Body | None; any property is rejected with 400 |
 
-Response `200 OK`. Repeating the call returns the original `readAt`.
+Response `200 OK`. Repeating the call returns the original `readAt`. If one user's calls overlap, the times may differ by the time between them (D-034).
 
 ```json
 {
@@ -196,7 +196,7 @@ Response `200 OK`. Repeating the call returns the original `readAt`.
 
 | Error | When |
 | --- | --- |
-| 400 | Malformed `messageId`, or the caller sent the message |
+| 400 | Malformed `chatId` or `messageId`, a body property, or the caller sent the message |
 | 404 | Chat not found or caller not a member; message not found in this chat or older than the caller's history start |
 
 ## 5. Update last seen
@@ -209,7 +209,7 @@ Response `200 OK`. Repeating the call returns the original `readAt`.
 | Authentication | Required |
 | Authorization | Caller is a member; updates only the caller's own value |
 | Path | `chatId` (UUID) |
-| Body | None; the server supplies the time |
+| Body | None; the server supplies the time, and any property is rejected with 400 |
 
 Response `200 OK`:
 
@@ -221,8 +221,11 @@ Response `200 OK`:
 }
 ```
 
+Each call overwrites the earlier time. Sending or listing messages does not update it.
+
 | Error | When |
 | --- | --- |
+| 400 | Malformed `chatId`, or a body property |
 | 404 | Chat not found or caller not a member |
 
 ## 6. List a user's chats
@@ -261,7 +264,7 @@ Response `200 OK`, most recent activity first: the visible `lastMessage.createdA
 }
 ```
 
-For groups, `participant` and `participantLastSeenAt` are `null`. `lastMessage` and `participantLastSeenAt` are also `null` when there is no visible value. `participantLastSeenAt` stays `null` until Phase 6.
+For groups, `participant` and `participantLastSeenAt` are `null`. `lastMessage` and `participantLastSeenAt` are also `null` when there is no visible value. In a self chat the participant is the caller, so the value is their own. It is not filtered by history start: only group members added later have one, and groups have no participant.
 
 | Error | When |
 | --- | --- |
