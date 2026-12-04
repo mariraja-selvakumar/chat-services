@@ -3,7 +3,7 @@ A scalable chat backend (direct and group chats) built with NestJS, TypeScript, 
 
 ## Status
 
-**Phase 3: authentication.** Users can register, log in, refresh and log out, and every other route requires an access token. **Chats and messages are not implemented yet**, and there is no Firebase connection. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
+**Phase 4: chat management.** Users can register and log in, create direct, self and group chats, manage group members and list their chats. **Messages are not implemented yet**, and there is no Firebase connection. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
 
 ## Quick start
 
@@ -16,6 +16,7 @@ npm run migration:run
 npm run start:dev          # Swagger UI: http://localhost:3000/docs
 npm run build
 npm run lint
+npm run typecheck
 npm test
 npm run test:int           # needs .env.test
 npm run test:e2e           # needs .env.test
@@ -32,9 +33,14 @@ Clients talk only to this API. They do not access Firestore directly.
 
 ## API
 
-Available now: `POST /auth/register`, `/auth/login`, `/auth/refresh` and `/auth/logout`.
+Available now:
 
-Planned:
+- `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`
+- `POST /chat/create`
+- `GET` and `POST /chat/:chatId/members`, `DELETE /chat/:chatId/members/:userId`
+- `GET /user/:userId/chats` (last message and last seen are `null` for now)
+
+The six required APIs:
 
 | Method and path | Purpose |
 | --- | --- |
@@ -45,7 +51,7 @@ Planned:
 | `POST /chat/:chatId/lastseen` | Update last seen |
 | `GET /user/:userId/chats` | List a user's chats |
 
-Group member endpoints are also planned. Details are in the [API specification](docs/05-api-specification.md).
+Details are in the [API specification](docs/05-api-specification.md).
 
 ## Documentation
 

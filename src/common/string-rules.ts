@@ -44,3 +44,13 @@ export function StorableText(
     ),
   );
 }
+
+/** UUIDs compare as text here, so use one letter case. Handles arrays too. */
+export function LowercasedIds(): PropertyDecorator {
+  const lower = (value: unknown): unknown =>
+    typeof value === 'string' ? value.toLowerCase() : value;
+
+  return Transform(({ value }: { value: unknown }) =>
+    Array.isArray(value) ? value.map(lower) : lower(value),
+  );
+}

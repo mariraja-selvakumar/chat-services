@@ -3,14 +3,18 @@ import {
   Catch,
   ExceptionFilter,
   HttpException,
-  HttpStatus,
+  InternalServerErrorException,
   Logger,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 
+import { isDatabaseUnavailable } from '../database/database-unavailable';
+
 /**
  * Passes HTTP exceptions through unchanged. Anything else is logged and
- * answered with a generic 500, so internal details never reach the client.
+ * answered with a generic 503 (data store unreachable) or 500, so internal
+ * details never reach the client.
  */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -37,14 +41,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       'Unhandled exception',
       exception instanceof Error ? exception.stack : typeof exception,
     );
-    httpAdapter.reply(
-      response,
-      {
-        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-        message: 'Internal server error',
-        error: 'Internal Server Error',
-      },
-      HttpStatus.INTERNAL_SERVER_ERROR,
-    );
+    const failure = isDatabaseUnavailable(exception)
+      ? new ServiceUnavailableException('Service temporarily unavailable')
+      : new InternalServerErrorException('Internal server error');
+    httpAdapter.reply(response, failure.getResponse(), failure.getStatus());
   }
 }

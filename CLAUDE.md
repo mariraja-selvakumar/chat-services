@@ -2,7 +2,7 @@
 
 Main instruction file for all work in `chat-services`, a chat backend for direct and group chats (NestJS, TypeScript, PostgreSQL, Firestore).
 
-**Current state:** Phase 3 (authentication and user management). No chat or message endpoints and no Firebase code yet. Update this line when a phase is completed and approved.
+**Current state:** Phase 4 (chat management). No message endpoints and no Firebase code yet. Update this line when a phase is completed and approved.
 
 ## Read first
 
@@ -79,6 +79,7 @@ Documents mark design points as **Confirmed** (stated in the project brief), **A
 ```bash
 npm run build
 npm run lint
+npm run typecheck        # source and tests
 npm run format:check
 npm test
 npm run test:int         # needs PostgreSQL and .env.test

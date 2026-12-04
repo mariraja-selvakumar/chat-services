@@ -53,7 +53,7 @@ await request(app.getHttpServer())
 
   Node prints an `ExperimentalWarning` for this. Do not switch test runners without a decision.
 - `.env.test` needs `JWT_SECRET` as well as the database variables.
-- `ts-jest` does not report every type error. Check test files with `npx tsc --noEmit -p tsconfig.json`.
+- `ts-jest` does not report every type error, so `npm run typecheck` checks source and tests.
 - `AppModule` reads configuration when it is imported. In e2e tests, override providers instead of changing `process.env` afterwards.
 - `ts-jest` requires TypeScript below 7.
 - Integration and e2e suites share one database, so run them with `--runInBand`.

@@ -1,9 +1,12 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 
 import { isUniqueViolation } from '../database/unique-violation';
 import { User } from './entities/user.entity';
+
+/** What other users may see. */
+export type PublicUser = Pick<User, 'id' | 'displayName'>;
 
 export interface NewUser {
   email: string;
@@ -26,6 +29,19 @@ export class UsersService {
       }
       throw error;
     }
+  }
+
+  /** Pass `manager` inside a transaction to stay on its connection. */
+  findPublic(id: string, manager?: EntityManager): Promise<PublicUser | null> {
+    const users = manager?.getRepository(User) ?? this.users;
+    return users.findOne({
+      where: { id },
+      select: { id: true, displayName: true },
+    });
+  }
+
+  async allExist(ids: string[]): Promise<boolean> {
+    return (await this.users.countBy({ id: In(ids) })) === ids.length;
   }
 
   /** The only query that loads a password hash. */

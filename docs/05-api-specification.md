@@ -8,7 +8,7 @@
 
 - JSON requests and responses, camelCase keys. No path prefix or version segment, so paths match the confirmed list exactly.
 - `Authorization: Bearer <accessToken>` on every endpoint except register, login, refresh and logout.
-- User and chat IDs are UUIDs. Message IDs are 20-character Firestore auto IDs (`^[A-Za-z0-9]{20}$`).
+- User and chat IDs are UUIDs, accepted in either letter case and returned in lowercase. Message IDs are 20-character Firestore auto IDs (`^[A-Za-z0-9]{20}$`).
 - Times are ISO 8601 UTC strings.
 - Successful responses return the resource directly, without an envelope.
 - Unknown body or query properties are rejected with 400.
@@ -28,7 +28,7 @@ Common to all protected endpoints, not repeated below:
 | 400 | Invalid body, query or path format |
 | 401 | Token missing, malformed, expired or wrongly signed |
 | 500 | Unexpected error (generic message) |
-| 503 | A data store is temporarily unavailable |
+| 503 | A data store is temporarily unavailable (`Service temporarily unavailable`) |
 
 For `/chat/:chatId/...`: a chat that does not exist and a chat the caller is not a member of **both** return `404 Chat not found`, so membership is not revealed (D-014).
 
@@ -275,7 +275,7 @@ A member object:
 { "userId": "0b8f6f0e-2c43-4a8b-9d1e-5a4a2f7c9e10", "displayName": "Asha", "role": "member", "joinedAt": "2026-12-04T10:00:00.000Z" }
 ```
 
-All three require authentication and membership of the chat (otherwise 404).
+All three require authentication and membership of the chat (otherwise 404). Members are listed longest-standing first.
 
 ### List members
 

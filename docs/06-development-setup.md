@@ -2,7 +2,7 @@
 
 Covers Manjaro Linux and Windows 10/11. Only installation differs between them; configuration, environment variables and npm commands are identical.
 
-> **Status after Phase 3:** the application needs a PostgreSQL database and a `JWT_SECRET` to start. Firebase steps are needed from Phase 5. Versions follow D-007 and D-008 (**Approved**).
+> **Status after Phase 4:** the application needs a PostgreSQL database and a `JWT_SECRET` to start. Firebase steps are needed from Phase 5. Versions follow D-007 and D-008 (**Approved**).
 >
 > **Verified** on Manjaro with Node 26.13.1: `npm ci`, build, lint, tests, migrations and startup, against a temporary PostgreSQL 18.7 container with the role and databases below. The **local PostgreSQL installation steps and the `fnm` steps have not been run**. **Windows is not yet verified** (planned by Phase 7).
 
@@ -197,6 +197,7 @@ Swagger UI: `http://localhost:3000/docs` when `SWAGGER_ENABLED=true`.
 ## Running tests
 
 ```bash
+npm run typecheck          # type errors, test files included
 npm test                   # unit tests, no external services
 npm run test:cov
 npm run test:int           # PostgreSQL (and the emulator from Phase 5); erases the test database

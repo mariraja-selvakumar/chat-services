@@ -3,10 +3,12 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 
 import { AuthModule } from './auth/auth.module';
+import { ChatsModule } from './chats/chats.module';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { envFilePath } from './config/env-file';
 import { validateEnvironment } from './config/environment';
 import { DatabaseModule } from './database/database.module';
+import { UserChatsModule } from './user-chats/user-chats.module';
 
 @Module({
   imports: [
@@ -17,6 +19,8 @@ import { DatabaseModule } from './database/database.module';
     }),
     DatabaseModule,
     AuthModule,
+    ChatsModule,
+    UserChatsModule,
   ],
   providers: [
     {

@@ -16,6 +16,8 @@ export function buildDataSourceOptions(
     password: environment.DB_PASSWORD,
     database: environment.DB_NAME,
     ssl: environment.DB_SSL ? { rejectUnauthorized: true } : false,
+    // Fail a request instead of hanging when the server does not answer.
+    connectTimeoutMS: 5000,
     entities: ENTITIES,
     migrations: MIGRATIONS,
     // The schema changes only through migrations, in every environment.

@@ -64,21 +64,23 @@ Tick a box only when the item is done **and verified**. Phase details are in the
 - [x] Unit and e2e tests, including token failure cases
 - [x] Confirm no password data in responses or logs
 - [x] Build, lint, tests pass
-- [ ] Update docs, get approval, commit
+- [x] Update docs, get approval, commit
 
 ## Phase 4: Chat management (direct, self and group)
 
-- [ ] Chats module and membership service
-- [ ] `POST /chat/create` for direct and self chats, with transaction and `direct_key`
-- [ ] Handle concurrent creation
-- [ ] `POST /chat/create` for groups, with name and member limit
-- [ ] `ChatMemberGuard`, including UUID format check
-- [ ] `GET /chat/:chatId/members`
-- [ ] `POST /chat/:chatId/members` (admin only, history start set)
-- [ ] `DELETE /chat/:chatId/members/:userId` with leave and admin promotion
-- [ ] `GET /user/:userId/chats` (PostgreSQL data)
-- [ ] Unit, integration and e2e tests, including authorization failures
-- [ ] Build, lint, tests pass
+- [x] Chats module and membership service
+- [x] `POST /chat/create` for direct and self chats, with transaction and `direct_key`
+- [x] Handle concurrent creation
+- [x] `POST /chat/create` for groups, with name and member limit
+- [x] `ChatMemberGuard`, including UUID format check
+- [x] `GET /chat/:chatId/members`
+- [x] `POST /chat/:chatId/members` (admin only, history start set)
+- [x] `DELETE /chat/:chatId/members/:userId` with leave and admin promotion
+- [x] `GET /user/:userId/chats` (PostgreSQL data)
+- [x] Return 503 when PostgreSQL is unavailable
+- [x] Add the `typecheck` script
+- [x] Unit, integration and e2e tests, including authorization failures
+- [x] Build, lint, tests pass
 - [ ] Update docs, get approval, commit
 
 ## Phase 5: Firestore messaging

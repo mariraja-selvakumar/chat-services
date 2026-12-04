@@ -22,7 +22,7 @@ src/
 ├── config/                 environment loading and validation
 ├── database/               DatabaseModule, TypeORM options, entity list, CLI data source, migrations/
 ├── firebase/               FirebaseModule: initialises the Admin app, provides Firestore
-├── common/                 current-user decorator, public decorator, string rules, exception filter
+├── common/                 current-user and public decorators, ID pipe, string rules, exception filter
 ├── auth/                   RefreshToken entity, register, login, refresh, logout, JWT strategy and guard
 ├── users/                  User entity, UsersService
 ├── chats/                  Chat and ChatMember entities, create chat, group members, membership guard
@@ -82,7 +82,8 @@ For `POST /chat/:chatId/message/send`:
 ## Dependency injection
 
 - Constructor injection only. Providers are singletons (default scope); no request-scoped providers.
-- Entities are registered with `TypeOrmModule.forFeature()` in their owning module and injected with `@InjectRepository()`.
+- Entities are registered with `TypeOrmModule.forFeature()` in their owning module and injected with `@InjectRepository()`. Services whose work needs transactions or queries across tables (`ChatsService`, `ChatMembersService`, `RefreshTokensService`) inject the `DataSource` instead.
+- `chats` holds `ChatsService` (create, list, membership) and `ChatMembersService` (group members).
 - `FirebaseModule` exposes Firestore behind an injection token (for example `FIRESTORE`) built by a factory that reads validated configuration. Tests override this token.
 - Modules export only what others need.
 
@@ -111,7 +112,8 @@ Authentication establishes who the caller is; membership is checked separately o
 - Services throw NestJS HTTP exceptions (`NotFoundException`, `BadRequestException`, and so on) for expected failures.
 - Expected database conflicts are translated at the point they occur, for example a unique violation (`23505`) during chat creation or registration.
 - One global filter logs unexpected errors and returns a generic 500. Stack traces, SQL, Firestore paths and SDK messages never reach the client.
-- Firestore "unavailable" and "deadline exceeded" errors are returned as 503.
+- If PostgreSQL cannot be reached or drops the connection, the response is a generic 503 (`src/database/database-unavailable.ts`). New connections give up after 5 seconds. A server that stops answering on an open connection is not detected: there is no query timeout.
+- Firestore "unavailable" and "deadline exceeded" errors are returned as 503 (Phase 5).
 - Error body format is defined in the [API specification](05-api-specification.md#errors).
 
 ## Cross-cutting

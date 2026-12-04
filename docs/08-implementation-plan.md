@@ -2,7 +2,7 @@
 
 Phases run in order. Each one ends with: verification, checklist and documentation updates, review, explicit approval, then one commit. No phase starts automatically. Task-level items are in the [checklist](09-implementation-checklist.md).
 
-From Phase 1 on, every phase's completion also requires `npm run build`, `npm run lint` and all existing tests to pass.
+From Phase 1 on, every phase's completion also requires `npm run build`, `npm run lint`, `npm run typecheck` (from Phase 4) and all existing tests to pass.
 
 ## Phase 0: Documentation and planning
 
@@ -44,7 +44,7 @@ From Phase 1 on, every phase's completion also requires `npm run build`, `npm ru
 ## Phase 4: Chat management (direct, self and group)
 
 - **Objective:** create, list and manage chats with correct authorization.
-- **Scope:** `chats` module, `POST /chat/create` for all types, membership service and guard, group member endpoints, `user-chats` module with `GET /user/:userId/chats` returning PostgreSQL data (`lastMessage` and `participantLastSeenAt` are `null`).
+- **Scope:** `chats` module, `POST /chat/create` for all types, membership service and guard, group member endpoints, `user-chats` module with `GET /user/:userId/chats` returning PostgreSQL data (`lastMessage` and `participantLastSeenAt` are `null`), 503 when PostgreSQL is unavailable, and a `typecheck` script.
 - **Dependencies:** Phase 3; D-011, D-014, D-019, D-020, D-026 to D-029.
 - **Deliverables:** APIs 1 and 6 and the three group member endpoints.
 - **Completion criteria:** one direct chat per pair and one self chat per user even under concurrent requests; never more than 100 members or one admin; users see only their own chats.

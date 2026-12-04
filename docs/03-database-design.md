@@ -110,7 +110,9 @@ No other indexes until a query needs one.
 - **Concurrent direct creation:** if inserting `direct_key` raises a unique violation, roll back, read the existing chat and return it.
 - **Group creation is not deduplicated:** repeating the request creates another group.
 - **Member counts** (2 direct, 1 self, at most 100 group) are enforced by the service; the database cannot enforce a row count without triggers, which are not used.
-- **Membership changes** run in a transaction that first locks the chat row (`SELECT ... FOR UPDATE`).
+- **Membership changes** run in a transaction that first locks the chat row (`SELECT ... FOR UPDATE`). The caller's membership and role are checked again under that lock.
+- **Added members** get `joined_at` and `history_from` from `clock_timestamp()`. `now()` is the time the transaction started, which is before any wait for the lock.
+- **Inside a transaction, run every query through its entity manager.** Asking the pool for a second connection while holding a lock can exhaust the pool and stall every request.
 - **Admin leaving:** in the same transaction, delete the admin's row, then promote the member with the earliest `joined_at` (ties broken by `user_id`).
 - **Refresh rotation:** mark the old token used with a conditional update (`WHERE used_at IS NULL AND revoked_at IS NULL`) so two concurrent refreshes cannot both succeed. A revocation caused by reuse must be **committed** before the 401 is thrown, not rolled back with it.
 - **Session lock:** rotation and revocation first take `pg_advisory_xact_lock` on the session ID, then re-read the token. Without it, a revocation running beside a rotation does not see the new row and leaves it usable.

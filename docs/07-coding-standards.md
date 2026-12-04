@@ -72,7 +72,8 @@ Constructor injection with `private readonly`. No manual instantiation of servic
 
 ## Database access
 
-- Inject TypeORM repositories into services; no extra repository abstraction.
+- Inject TypeORM repositories into services, or the `DataSource` where transactions or multi-table queries need it; no extra repository abstraction.
+- Inside a transaction, use its manager for every query.
 - Parameterised queries only; never build SQL from input strings.
 - Multi-row writes that must succeed together use one transaction (`dataSource.transaction`).
 - Select only what is needed; never select `password_hash` outside login.
@@ -93,7 +94,7 @@ See the [testing strategy](10-testing-strategy.md). Name tests after behaviour (
 
 ## Code quality
 
-- `npm run build`, `npm run lint` and tests pass before a change is reported complete.
+- `npm run build`, `npm run lint`, `npm run typecheck` and tests pass before a change is reported complete.
 - Linting with oxlint (type-aware, warnings fail) and formatting with Prettier (D-008): `npm run lint`, `npm run format`, `npm run format:check`.
 - No dead code, commented-out code or unexplained `TODO`s.
 - Comments explain why, not what.
