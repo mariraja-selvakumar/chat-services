@@ -22,6 +22,7 @@ Rules not marked otherwise implement confirmed requirements. Specific choices ci
 - At least 32 random bytes from `crypto.randomBytes`; opaque, not a JWT.
 - Store only the SHA-256 hash. A fast hash is adequate because the token is high-entropy.
 - Rotate on every use; reuse of a used token revokes the session.
+- Rotation and revocation of one session are serialised by a database lock, so a revocation cannot miss a token being issued at the same moment.
 - The 7-day period restarts at each refresh, so an active session has no absolute end.
 - Send only in request bodies over HTTPS; never log them.
 - To end every session in an incident, revoke the rows in `refresh_tokens`.
@@ -98,7 +99,9 @@ May log: method, route, status, duration, user ID, chat ID, error type. Log auth
 
 - Production traffic must use HTTPS (terminated by the host or a proxy).
 - CORS stays disabled until a browser client with a known origin exists.
-- **Approved (D-025):** `@nestjs/throttler` rate limits on register and login, and `helmet` headers. Without rate limiting, password guessing is only slowed by hashing cost.
+- **Approved (D-025, D-031):** `@nestjs/throttler` limits register and login to 5 and refresh to 20 requests a minute per IP address; `helmet` sets security headers.
+- Limits are held in memory, so each instance counts separately and a restart clears them.
+- **Before deploying behind a reverse proxy,** configure which proxy to trust. Otherwise every client appears to have the proxy's IP address and shares one limit.
 - Registration reveals whether an email exists (409). This is an accepted trade-off while there is no email verification.
 
 ## Dependencies

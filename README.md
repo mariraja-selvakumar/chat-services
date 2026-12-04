@@ -3,7 +3,7 @@ A scalable chat backend (direct and group chats) built with NestJS, TypeScript, 
 
 ## Status
 
-**Phase 2: database schema.** The application connects to PostgreSQL, has migrations for its tables and can serve Swagger UI. It has **no API endpoints or Firebase connection yet**. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
+**Phase 3: authentication.** Users can register, log in, refresh and log out, and every other route requires an access token. **Chats and messages are not implemented yet**, and there is no Firebase connection. Phases are listed in the [implementation plan](docs/08-implementation-plan.md).
 
 ## Quick start
 
@@ -11,7 +11,7 @@ Needs Node.js 26 and PostgreSQL 18 (see [development setup](docs/06-development-
 
 ```bash
 npm ci
-cp .env.example .env       # then set your database password
+cp .env.example .env       # then set DB_PASSWORD and JWT_SECRET
 npm run migration:run
 npm run start:dev          # Swagger UI: http://localhost:3000/docs
 npm run build
@@ -30,7 +30,11 @@ npm run test:e2e           # needs .env.test
 
 Clients talk only to this API. They do not access Firestore directly.
 
-## Planned API
+## API
+
+Available now: `POST /auth/register`, `/auth/login`, `/auth/refresh` and `/auth/logout`.
+
+Planned:
 
 | Method and path | Purpose |
 | --- | --- |
@@ -41,7 +45,7 @@ Clients talk only to this API. They do not access Firestore directly.
 | `POST /chat/:chatId/lastseen` | Update last seen |
 | `GET /user/:userId/chats` | List a user's chats |
 
-Authentication (register, login, refresh, logout) and group member endpoints are also planned. Details are in the [API specification](docs/05-api-specification.md).
+Group member endpoints are also planned. Details are in the [API specification](docs/05-api-specification.md).
 
 ## Documentation
 

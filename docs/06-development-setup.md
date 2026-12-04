@@ -2,7 +2,7 @@
 
 Covers Manjaro Linux and Windows 10/11. Only installation differs between them; configuration, environment variables and npm commands are identical.
 
-> **Status after Phase 2:** the application needs a PostgreSQL database to start. Firebase steps are needed from Phase 5. Versions follow D-007 and D-008 (**Approved**).
+> **Status after Phase 3:** the application needs a PostgreSQL database and a `JWT_SECRET` to start. Firebase steps are needed from Phase 5. Versions follow D-007 and D-008 (**Approved**).
 >
 > **Verified** on Manjaro with Node 26.13.1: `npm ci`, build, lint, tests, migrations and startup, against a temporary PostgreSQL 18.7 container with the role and databases below. The **local PostgreSQL installation steps and the `fnm` steps have not been run**. **Windows is not yet verified** (planned by Phase 7).
 
@@ -161,7 +161,7 @@ Used by automated tests, and optionally for development. It runs locally, needs 
 | DB_PASSWORD | *(your own)* | Phase 2 | Secret |
 | DB_NAME | `chat_services` | Phase 2 | Tests use `chat_services_test` |
 | DB_SSL | `false` | Phase 2 | `true` for any non-local database |
-| JWT_SECRET | *(generated)* | Phase 3 | Secret, at least 32 random bytes |
+| JWT_SECRET | *(generated)* | Phase 3 | Secret, at least 32 characters; generate it randomly |
 | JWT_EXPIRES_IN | `900` | Phase 3 | Access token lifetime, seconds |
 | REFRESH_TOKEN_EXPIRES_IN | `604800` | Phase 3 | Refresh token lifetime, seconds |
 | JWT_ISSUER | `chat-services` | Phase 3 | |
@@ -179,7 +179,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 When `NODE_ENV` is `test` (Jest sets it), the application reads `.env.test` (ignored by Git) instead of `.env`. Create `.env.test` with the same `DB_` variables and `DB_NAME=chat_services_test`.
 
-`DB_HOST`, `DB_USERNAME`, `DB_PASSWORD` and `DB_NAME` are required. Variables already set in the shell take precedence over the file.
+`DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` and `JWT_SECRET` are required (the migration commands need only the `DB_` ones). `.env.test` needs a `JWT_SECRET` too. Variables already set in the shell take precedence over the file.
 
 ## Running the application
 

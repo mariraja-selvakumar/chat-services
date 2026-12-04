@@ -46,24 +46,24 @@ Tick a box only when the item is done **and verified**. Phase details are in the
 - [x] Verify no pending schema difference afterwards
 - [x] Integration tests for constraints and keys
 - [x] Build, lint, tests pass
-- [ ] Update docs, get approval, commit
+- [x] Update docs, get approval, commit
 
 ## Phase 3: Authentication and user management
 
-- [ ] Users module and service
-- [ ] Password hashing with argon2id
-- [ ] `POST /auth/register`
-- [ ] `POST /auth/login`
-- [ ] `POST /auth/refresh` with rotation and reuse detection
-- [ ] `POST /auth/logout`
-- [ ] JWT strategy with pinned algorithm, issuer, audience, expiry
-- [ ] Global guard and `@Public()`
-- [ ] Current-user decorator
-- [ ] Rate limiting on register and login, and `helmet` (D-025)
-- [ ] Swagger bearer authentication
-- [ ] Unit and e2e tests, including token failure cases
-- [ ] Confirm no password data in responses or logs
-- [ ] Build, lint, tests pass
+- [x] Users module and service
+- [x] Password hashing with argon2id
+- [x] `POST /auth/register`
+- [x] `POST /auth/login`
+- [x] `POST /auth/refresh` with rotation and reuse detection
+- [x] `POST /auth/logout`
+- [x] JWT strategy with pinned algorithm, issuer, audience, expiry
+- [x] Global guard and `@Public()`
+- [x] Current-user decorator
+- [x] Rate limiting on register, login and refresh, and `helmet` (D-025, D-031)
+- [x] Swagger bearer authentication
+- [x] Unit and e2e tests, including token failure cases
+- [x] Confirm no password data in responses or logs
+- [x] Build, lint, tests pass
 - [ ] Update docs, get approval, commit
 
 ## Phase 4: Chat management (direct, self and group)

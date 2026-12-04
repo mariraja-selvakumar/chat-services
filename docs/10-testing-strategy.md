@@ -28,6 +28,8 @@
 
 - Start the application the same way `main.ts` does. Put global pipes and filters in one shared setup function (or register them through providers) so tests cannot drift from production.
 - Obtain tokens through the real register and login endpoints.
+- Build the app with `createApp()` from `test/setup/create-app.ts`, and prepare the database with `test/setup/test-database.ts`.
+- Rate limits apply in tests too. Override `ThrottlerGuard` in suites that call the auth endpoints often; `rate-limit.e2e-spec.ts` tests the real limits.
 - Assert status **and** body shape.
 
 ```ts
@@ -50,6 +52,8 @@ await request(app.getHttpServer())
   ```
 
   Node prints an `ExperimentalWarning` for this. Do not switch test runners without a decision.
+- `.env.test` needs `JWT_SECRET` as well as the database variables.
+- `ts-jest` does not report every type error. Check test files with `npx tsc --noEmit -p tsconfig.json`.
 - `AppModule` reads configuration when it is imported. In e2e tests, override providers instead of changing `process.env` afterwards.
 - `ts-jest` requires TypeScript below 7.
 - Integration and e2e suites share one database, so run them with `--runInBand`.

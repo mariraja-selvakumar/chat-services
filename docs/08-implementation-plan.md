@@ -36,7 +36,7 @@ From Phase 1 on, every phase's completion also requires `npm run build`, `npm ru
 
 - **Objective:** users can register, log in and call protected routes.
 - **Scope:** `users` and `auth` modules, password hashing, register, login, refresh, logout, JWT strategy, global guard, current-user decorator.
-- **Dependencies:** Phase 2; D-012, D-013, D-025, D-030.
+- **Dependencies:** Phase 2; D-012, D-013, D-025, D-030, D-031.
 - **Deliverables:** register, login, refresh and logout endpoints; protected-by-default routing.
 - **Completion criteria:** behaviour matches the [API specification](05-api-specification.md#authentication-endpoints-approved-d-012-d-030); no password data in any response or log.
 - **Testing:** unit tests for the auth service; e2e for success, duplicate email, bad credentials, and missing, expired and tampered tokens; refresh rotation, reuse detection, concurrent refresh and logout.

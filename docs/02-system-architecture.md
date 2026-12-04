@@ -17,12 +17,12 @@ One deployable application (a modular monolith). Clients never talk to PostgreSQ
 ```text
 src/
 ├── main.ts                 bootstrap and listen
-├── app.setup.ts            Swagger and shutdown hooks, shared with e2e tests
+├── app.setup.ts            helmet, Swagger and shutdown hooks, shared with e2e tests
 ├── app.module.ts           registers the global validation pipe and exception filter
 ├── config/                 environment loading and validation
 ├── database/               DatabaseModule, TypeORM options, entity list, CLI data source, migrations/
 ├── firebase/               FirebaseModule: initialises the Admin app, provides Firestore
-├── common/                 current-user decorator, public decorator, exception filter
+├── common/                 current-user decorator, public decorator, string rules, exception filter
 ├── auth/                   RefreshToken entity, register, login, refresh, logout, JWT strategy and guard
 ├── users/                  User entity, UsersService
 ├── chats/                  Chat and ChatMember entities, create chat, group members, membership guard
@@ -92,7 +92,7 @@ Authentication (D-012, D-013, D-030):
 
 1. `POST /auth/login` checks the password hash and issues a 15-minute signed JWT (`sub` = user ID) and an opaque refresh token stored hashed in PostgreSQL.
 2. The client sends `Authorization: Bearer <accessToken>`, and calls `POST /auth/refresh` for a new pair when it expires (D-030).
-3. A global guard backed by the Passport `jwt` strategy verifies signature, algorithm, expiry, issuer and audience. Routes marked `@Public()` are exempt.
+3. A global guard backed by the Passport `jwt` strategy verifies signature, algorithm, expiry, issuer and audience. Routes marked `@Public()` are exempt. `AuthModule` registers it. Protected controllers add `@ApiBearerAuth()` so Swagger sends the token.
 
 Authorization (D-014, D-028):
 

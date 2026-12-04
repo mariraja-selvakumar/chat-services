@@ -2,7 +2,7 @@
 
 **Confirmed:** the six endpoint methods and paths (sections 1 to 6), JWT authentication, and identifying the other participant by `participantId` (D-026).
 
-**Approved:** all other request body details, validation limits, response shapes, status codes, error cases, the `before` query parameter and the four authentication endpoints. See D-011 to D-014, D-016 to D-020 and D-027 to D-030. Group member and authentication endpoints are additional to the six.
+**Approved:** all other request body details, validation limits, response shapes, status codes, error cases, the `before` query parameter and the four authentication endpoints. See D-011 to D-014, D-016 to D-020 and D-027 to D-031. Group member and authentication endpoints are additional to the six.
 
 ## Conventions (D-020)
 
@@ -306,6 +306,8 @@ All three require authentication and membership of the chat (otherwise 404).
 
 These are **not** among the six required APIs. All four are public (no access token).
 
+Register, login and refresh are rate limited per client IP address and per endpoint (D-031); every request counts, including invalid ones. Over the limit the response is `429` with `{ "statusCode": 429, "message": "Too many requests" }`. Text fields may not contain NUL characters, and lengths are counted in Unicode code points.
+
 ### Register
 
 `POST /auth/register`
@@ -318,13 +320,13 @@ These are **not** among the six required APIs. All four are public (no access to
 
 `201 Created`: `{ "id", "email", "displayName", "createdAt" }`. Never includes password data.
 
-Errors: 400 invalid input; 409 email already registered; 429 too many requests (D-025).
+Errors: 400 invalid input; 409 email already registered; 429 more than 5 requests a minute (D-031).
 
 ### Login
 
 `POST /auth/login`
 
-Body: `email`, `password` (both required strings).
+Body: `email`, `password` (required strings, at most 254 and 128 characters).
 
 `200 OK`:
 
@@ -339,7 +341,7 @@ Body: `email`, `password` (both required strings).
 }
 ```
 
-Errors: 400 invalid input; 401 with one generic message for unknown email or wrong password; 429 too many requests (D-025).
+Errors: 400 invalid input; 401 with one generic message for unknown email or wrong password; 429 more than 5 requests a minute (D-031).
 
 ### Refresh
 
@@ -349,7 +351,7 @@ Body: `{ "refreshToken": "<opaque string>" }` (required, at most 200 characters)
 
 `200 OK`: the same shape as login, with a new access token **and a new refresh token**. The old refresh token stops working, and the new one lasts 7 days from now.
 
-Errors: 400 invalid input; 401 with one generic message if the token is unknown, expired, revoked or already used. Presenting an already used token also revokes the whole session, so clients must not send two refreshes with the same token (including a blind retry after a lost response).
+Errors: 400 invalid input; 429 more than 20 requests a minute (D-031); 401 with one generic message if the token is unknown, expired, revoked or already used. Presenting an already used token also revokes the whole session, so clients must not send two refreshes with the same token (including a blind retry after a lost response).
 
 ### Logout
 

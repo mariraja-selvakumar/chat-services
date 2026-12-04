@@ -7,6 +7,7 @@ import {
   IsString,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -64,6 +65,30 @@ export class EnvironmentVariables extends DatabaseEnvironmentVariables {
   @BooleanString()
   @IsBoolean()
   SWAGGER_ENABLED: boolean = false;
+
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET!: string;
+
+  /** Seconds. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  JWT_EXPIRES_IN: number = 900;
+
+  /** Seconds. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  REFRESH_TOKEN_EXPIRES_IN: number = 604_800;
+
+  @IsString()
+  @IsNotEmpty()
+  JWT_ISSUER: string = 'chat-services';
+
+  @IsString()
+  @IsNotEmpty()
+  JWT_AUDIENCE: string = 'chat-services-api';
 }
 
 function validate<T extends object>(

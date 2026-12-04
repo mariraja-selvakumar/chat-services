@@ -2,7 +2,7 @@
 
 Main instruction file for all work in `chat-services`, a chat backend for direct and group chats (NestJS, TypeScript, PostgreSQL, Firestore).
 
-**Current state:** Phase 2 (database entities and migrations). No API endpoints or Firebase code yet. Update this line when a phase is completed and approved.
+**Current state:** Phase 3 (authentication and user management). No chat or message endpoints and no Firebase code yet. Update this line when a phase is completed and approved.
 
 ## Read first
 

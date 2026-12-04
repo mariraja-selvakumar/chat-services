@@ -36,6 +36,7 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 | D-028 | Group membership management | Approved | Phase 4 |
 | D-029 | Message history for added members | Approved | Phase 5 |
 | D-030 | Refresh tokens and logout | Approved | Phase 3 |
+| D-031 | Rate limit endpoints and values | Approved | Phase 3 |
 
 ## Approved (stated in the project brief)
 
@@ -245,6 +246,7 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 - **Reasoning:** Cheap, common protection. In-memory limits apply per instance only.
 - **Alternatives considered:** Leave it to a reverse proxy; do nothing initially.
 - **Status:** Approved
+- **Superseded by:** D-031, for which endpoints are limited
 
 ### D-026: Identifying the other participant
 - **Date:** 2026-12-04
@@ -284,6 +286,14 @@ Status values: **Proposed**, **Approved**, **Rejected**. Only the project owner 
 - **Decision:** Access token 15 minutes. Opaque refresh token, 7 days, restarting at each refresh, stored hashed in a new PostgreSQL table `refresh_tokens`, rotated on use, with reuse revoking the session. `POST /auth/refresh` and `POST /auth/logout` (current session only).
 - **Reasoning:** Short access tokens limit damage; rotation detects theft. PostgreSQL ownership in D-002 is extended by this table.
 - **Alternatives considered:** 1-hour access or 30-day refresh; absolute session limit; JWT refresh tokens; logout from all devices; no logout.
+- **Status:** Approved
+
+### D-031: Rate limit endpoints and values
+- **Date:** 2026-12-04
+- **Context:** D-025 did not cover `/auth/refresh`, which is also public, and set no values.
+- **Decision:** Per minute, per client IP address and per endpoint: register 5, login 5, refresh 20. Logout is not limited. Over the limit returns 429.
+- **Reasoning:** Slows password and token guessing without getting in the way of normal use.
+- **Alternatives considered:** 10 / 10 / 60; values configurable through environment variables; limiting logout too; register and login only.
 - **Status:** Approved
 
 ## Open questions

@@ -10,20 +10,26 @@ const database = {
   DB_NAME: 'chat_services',
 };
 
+const required = { ...database, JWT_SECRET: 'x'.repeat(32) };
+
 describe('validateEnvironment', () => {
   it('applies defaults to everything optional', () => {
-    expect(validateEnvironment({ ...database })).toMatchObject({
+    expect(validateEnvironment({ ...required })).toMatchObject({
       NODE_ENV: 'development',
       PORT: 3000,
       SWAGGER_ENABLED: false,
       DB_PORT: 5432,
       DB_SSL: false,
+      JWT_EXPIRES_IN: 900,
+      REFRESH_TOKEN_EXPIRES_IN: 604_800,
+      JWT_ISSUER: 'chat-services',
+      JWT_AUDIENCE: 'chat-services-api',
     });
   });
 
   it('converts strings to typed values', () => {
     const environment = validateEnvironment({
-      ...database,
+      ...required,
       NODE_ENV: 'production',
       PORT: '8081',
       SWAGGER_ENABLED: 'true',
@@ -42,7 +48,7 @@ describe('validateEnvironment', () => {
 
   it('reads "false" as false', () => {
     const environment = validateEnvironment({
-      ...database,
+      ...required,
       SWAGGER_ENABLED: 'false',
       DB_SSL: 'false',
     });
@@ -51,16 +57,19 @@ describe('validateEnvironment', () => {
     expect(environment.DB_SSL).toBe(false);
   });
 
-  it.each(['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_NAME'] as const)(
-    'requires %s',
-    (name) => {
-      for (const value of [undefined, '']) {
-        expect(() =>
-          validateEnvironment({ ...database, [name]: value }),
-        ).toThrow(new RegExp(`Invalid environment configuration: .*${name}`));
-      }
-    },
-  );
+  it.each([
+    'DB_HOST',
+    'DB_USERNAME',
+    'DB_PASSWORD',
+    'DB_NAME',
+    'JWT_SECRET',
+  ] as const)('requires %s', (name) => {
+    for (const value of [undefined, '']) {
+      expect(() => validateEnvironment({ ...required, [name]: value })).toThrow(
+        new RegExp(`Invalid environment configuration: .*${name}`),
+      );
+    }
+  });
 
   it.each([
     ['NODE_ENV', 'staging'],
@@ -73,15 +82,19 @@ describe('validateEnvironment', () => {
     ['SWAGGER_ENABLED', '1'],
     ['DB_PORT', 'abc'],
     ['DB_SSL', 'yes'],
+    ['JWT_SECRET', 'x'.repeat(31)],
+    ['JWT_EXPIRES_IN', '0'],
+    ['REFRESH_TOKEN_EXPIRES_IN', '7d'],
+    ['JWT_ISSUER', ''],
   ])('rejects %s="%s" and names the variable', (name, value) => {
-    expect(() => validateEnvironment({ ...database, [name]: value })).toThrow(
+    expect(() => validateEnvironment({ ...required, [name]: value })).toThrow(
       new RegExp(`Invalid environment configuration: .*${name}`),
     );
   });
 
   it('does not echo the rejected value', () => {
     expect(() =>
-      validateEnvironment({ ...database, PORT: 'super-secret' }),
+      validateEnvironment({ ...required, PORT: 'super-secret' }),
     ).toThrow(
       expect.objectContaining({
         message: expect.not.stringContaining('super-secret') as string,

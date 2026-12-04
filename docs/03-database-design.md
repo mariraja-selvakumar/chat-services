@@ -113,6 +113,7 @@ No other indexes until a query needs one.
 - **Membership changes** run in a transaction that first locks the chat row (`SELECT ... FOR UPDATE`).
 - **Admin leaving:** in the same transaction, delete the admin's row, then promote the member with the earliest `joined_at` (ties broken by `user_id`).
 - **Refresh rotation:** mark the old token used with a conditional update (`WHERE used_at IS NULL AND revoked_at IS NULL`) so two concurrent refreshes cannot both succeed. A revocation caused by reuse must be **committed** before the 401 is thrown, not rolled back with it.
+- **Session lock:** rotation and revocation first take `pg_advisory_xact_lock` on the session ID, then re-read the token. Without it, a revocation running beside a rotation does not see the new row and leaves it usable.
 - **Deletion:** no feature deletes users or chats.
 - Firestore data is not covered by PostgreSQL foreign keys. Removing a chat manually would leave Firestore documents behind.
 - With TypeORM 1.x, `null` or `undefined` in a `where` condition throws by default. Keep that behaviour; query NULL columns with `IsNull()`.

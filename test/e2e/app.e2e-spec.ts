@@ -8,6 +8,7 @@ import { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 
 import { AppModule } from '../../src/app.module';
+import { Public } from '../../src/common/public.decorator';
 import { configureApp } from '../../src/app.setup';
 
 class ProbeDto {
@@ -17,6 +18,7 @@ class ProbeDto {
 }
 
 // Exists only in this test, to exercise the global pipe and exception filter.
+@Public()
 @Controller('probe')
 class ProbeController {
   @Post()
@@ -60,6 +62,17 @@ describe('Application (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
+  });
+
+  it('sends security headers', async () => {
+    const response = await request(app.getHttpServer()).get('/probe');
+
+    expect(response.headers).toMatchObject({
+      'content-security-policy': expect.any(String) as string,
+      'strict-transport-security': expect.any(String) as string,
+      'x-content-type-options': 'nosniff',
+    });
+    expect(response.headers['x-powered-by']).toBeUndefined();
   });
 
   it('connects to the database', async () => {
